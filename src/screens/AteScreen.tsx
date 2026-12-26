@@ -65,11 +65,7 @@ export const AteScreen: React.FC<AteScreenProps> = ({ onOpenUpload }) => {
 
   const renderVerdictBadge = (verdict: AteMemory['spicyVerdict']) => {
     if (verdict === 'gf-safe') {
-      return (
-        <View style={[styles.verdictPill, { backgroundColor: Colors.gfSafeBg, borderColor: Colors.gfSafeBorder }]}>
-          <Text style={[styles.verdictText, { color: Colors.gfSafe }]}>Not Spicy</Text>
-        </View>
-      );
+      return null;
     }
     if (verdict === 'mild') {
       return (

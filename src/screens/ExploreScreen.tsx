@@ -163,6 +163,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     const gfSafeCount = activeRestaurant.menu.filter(
       (m) => m.spiceLevel === 'none'
     ).length;
+    const spicyCount = activeRestaurant.menu.length - gfSafeCount;
 
     const renderMenuCard = (item: MenuItem, idx: number) => {
       const userPhoto = customDishPhotos[item.id];
@@ -204,12 +205,14 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
                 <Text style={styles.menuDesc}>{item.description}</Text>
 
-                <View style={styles.menuFooter}>
-                  <SpiceBadge level={item.spiceLevel} compact />
-                  {item.spiceNote ? (
-                    <Text style={styles.spiceNoteText}>{item.spiceNote}</Text>
-                  ) : null}
-                </View>
+                {(item.spiceLevel !== 'none' || item.spiceNote) ? (
+                  <View style={styles.menuFooter}>
+                    <SpiceBadge level={item.spiceLevel} compact />
+                    {item.spiceNote ? (
+                      <Text style={styles.spiceNoteText}>{item.spiceNote}</Text>
+                    ) : null}
+                  </View>
+                ) : null}
 
                 <View style={styles.dishActionRow}>
                   <SpringButton
@@ -311,7 +314,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               <SisterAvatar sister={catMeta?.sister ?? 'agnes'} size={40} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.gfTipHeading}>
-                  Spice Guide • {gfSafeCount}/{activeRestaurant.menu.length} Non-Spicy Dishes
+                  {spicyCount > 0
+                    ? `Spice Alert • ${spicyCount} Spicy / Mild Item${spicyCount > 1 ? 's' : ''}`
+                    : 'Spice Guide'}
                 </Text>
                 <Text style={styles.gfTipText}>{activeRestaurant.gfTip}</Text>
               </View>
@@ -397,7 +402,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             <View style={styles.filterPillsRow}>
               {[
                 { key: 'all' as MenuFilter, label: `All (${activeRestaurant.menu.length})` },
-                { key: 'gf-safe' as MenuFilter, label: `Not Spicy (${gfSafeCount})` },
+                ...(spicyCount > 0
+                  ? [{ key: 'gf-safe' as MenuFilter, label: `Hide Spicy (${gfSafeCount})` }]
+                  : []),
                 { key: 'best-sellers' as MenuFilter, label: `Best Sellers (${bestSellers.length})` },
               ].map((tab) => {
                 const isActive = menuFilter === tab.key;
@@ -540,7 +547,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           <View style={styles.restoList}>
             {list.map((resto, index) => {
               const topBest = resto.menu.find((m) => m.isBestSeller) ?? resto.menu[0];
-              const safeCount = resto.menu.filter((m) => m.spiceLevel === 'none').length;
+              const spicyItemsCount = resto.menu.filter((m) => m.spiceLevel !== 'none').length;
 
               return (
                 <StaggerItem key={resto.id} index={index}>
@@ -582,16 +589,18 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                             : 'Tap to add menu items'}
                         </Text>
                       </View>
-                      <View style={styles.safeCountBadge}>
-                        <Ionicons
-                          name="checkmark-circle"
-                          size={13}
-                          color={Colors.gfSafe}
-                        />
-                        <Text style={styles.safeCountText}>
-                          {safeCount} Non-Spicy
-                        </Text>
-                      </View>
+                      {spicyItemsCount > 0 ? (
+                        <View style={styles.spicyCountBadge}>
+                          <Ionicons
+                            name="flame"
+                            size={12}
+                            color={Colors.spicy}
+                          />
+                          <Text style={styles.spicyCountText}>
+                            {spicyItemsCount} Spicy
+                          </Text>
+                        </View>
+                      ) : null}
                     </View>
                   </SpringButton>
                 </StaggerItem>
@@ -1331,19 +1340,19 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 1,
   },
-  safeCountBadge: {
+  spicyCountBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: Colors.gfSafeBg,
-    borderColor: Colors.gfSafeBorder,
+    backgroundColor: Colors.spicyBg,
+    borderColor: Colors.spicyBorder,
     borderWidth: 1,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 999,
   },
-  safeCountText: {
-    color: Colors.gfSafe,
+  spicyCountText: {
+    color: Colors.spicy,
     fontSize: 11,
     fontWeight: '800',
   },

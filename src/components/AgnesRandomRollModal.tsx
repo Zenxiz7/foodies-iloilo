@@ -154,8 +154,8 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
   const topBest = winner
     ? winner.menu.find((m) => m.isBestSeller) ?? winner.menu[0]
     : null;
-  const nonSpicyCount = winner
-    ? winner.menu.filter((m) => m.spiceLevel === 'none').length
+  const spicyCount = winner
+    ? winner.menu.filter((m) => m.spiceLevel !== 'none').length
     : 0;
   const catMeta = winner ? getCategoryMeta(winner.categoryId) : null;
 
@@ -268,12 +268,14 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
                     </Text>
                   </View>
                 ) : null}
-                <View style={styles.safeCountBadge}>
-                  <Ionicons name="checkmark-circle" size={12} color={Colors.gfSafe} />
-                  <Text style={styles.safeCountText}>
-                    {nonSpicyCount}/{winner.menu.length} Not Spicy
-                  </Text>
-                </View>
+                {spicyCount > 0 ? (
+                  <View style={styles.spicyCountBadge}>
+                    <Ionicons name="flame" size={12} color={Colors.spicy} />
+                    <Text style={styles.spicyCountText}>
+                      {spicyCount} Spicy
+                    </Text>
+                  </View>
+                ) : null}
               </View>
             </Animated.View>
           )}
@@ -507,19 +509,19 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     marginTop: 2,
   },
-  safeCountBadge: {
+  spicyCountBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: Colors.gfSafeBg,
+    backgroundColor: Colors.spicyBg,
     borderWidth: 1,
-    borderColor: Colors.gfSafeBorder,
+    borderColor: Colors.spicyBorder,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 999,
   },
-  safeCountText: {
-    color: Colors.gfSafe,
+  spicyCountText: {
+    color: Colors.spicy,
     fontSize: 10.5,
     fontWeight: '800',
   },

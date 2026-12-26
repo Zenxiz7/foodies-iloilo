@@ -14,14 +14,7 @@ export const SpiceBadge: React.FC<SpiceBadgeProps> = ({
   compact = false,
 }) => {
   if (level === 'none') {
-    return (
-      <View style={[styles.badge, styles.safeBg, compact && styles.compact]}>
-        <Ionicons name="checkmark-circle" size={compact ? 12 : 14} color={Colors.gfSafe} />
-        <Text style={[styles.text, { color: Colors.gfSafe }, compact && styles.compactText]}>
-          Not Spicy
-        </Text>
-      </View>
-    );
+    return null;
   }
 
   if (level === 'mild') {
