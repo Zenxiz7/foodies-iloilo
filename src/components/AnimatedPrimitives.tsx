@@ -85,7 +85,7 @@ export const MinionPullProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const translateX = pullAnim.interpolate({
     inputRange: [0, 1, 1.35],
-    outputRange: isRight ? [120, 12, 34] : [-120, -12, -34],
+    outputRange: isRight ? [145, 6, 36] : [-145, -6, -36],
   });
 
   const rotate = pullAnim.interpolate({
@@ -402,29 +402,30 @@ export const HeartButton: React.FC<HeartButtonProps> = ({
 const styles = StyleSheet.create({
   overlayWrap: {
     position: 'absolute',
-    bottom: 94,
+    bottom: 92,
     zIndex: 999,
   },
   overlayRight: {
-    right: -6,
+    right: -4,
   },
   overlayLeft: {
-    left: -6,
+    left: -4,
   },
   pullGroup: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   pullStrap: {
-    width: 34,
-    height: 5,
+    width: 44,
+    height: 8,
     borderRadius: 999,
-    backgroundColor: Colors.neonYellow,
-    marginRight: -12,
-    opacity: 0.9,
+    backgroundColor: '#2B2820',
+    borderWidth: 2,
+    borderColor: Colors.neonYellow,
+    marginRight: -16,
   },
   minionPullImg: {
-    width: 84,
-    height: 84,
+    width: 106,
+    height: 106,
   },
 });

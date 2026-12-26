@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
-import { SisterId } from '../types';
+import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { CategoryId, SisterId } from '../types';
 import { Colors } from '../theme/colors';
 
 const ART_IMAGES = {
@@ -9,13 +9,27 @@ const ART_IMAGES = {
   edith: require('../../assets/sisters/edith.png'),
   agnes: require('../../assets/sisters/agnes.png'),
   heroSisters: require('../../assets/sisters/sisters-hero.png'),
-  agnesFull: require('../../assets/sisters/agnes-full.png'),
   minionBob: require('../../assets/minions/minion-bob.png'),
   minionPull: require('../../assets/minions/minion-pull.png'),
+  minionSquad: require('../../assets/minions/minions-squad.png'),
+  minionStuart: require('../../assets/minions/minion-stuart.png'),
+  minionTall: require('../../assets/minions/minion-tall.png'),
+  minionGrumpy: require('../../assets/minions/minion-grumpy.png'),
+  minionHungry: require('../../assets/minions/minion-hungry.png'),
+  minionKevin: require('../../assets/minions/minion-kevin.png'),
+};
+
+const CATEGORY_MINION_MAP: Record<CategoryId, number> = {
+  cafes: ART_IMAGES.minionBob,
+  'fast-food': ART_IMAGES.minionHungry,
+  resto: ART_IMAGES.minionTall,
+  karindiryas: ART_IMAGES.minionStuart,
+  'samgyup-wings': ART_IMAGES.minionGrumpy,
+  'hotpot-ramen': ART_IMAGES.minionKevin,
 };
 
 /**
- * Circular portrait framed in a sleek Minion goggle-silver rim
+ * Circular sister portrait inside a metallic Minion goggle ring
  */
 export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = React.memo(
   ({ sister, size = 44 }) => {
@@ -29,7 +43,7 @@ export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = React
     return (
       <View
         style={[
-          styles.avatarRing,
+          styles.goggleRing,
           {
             width: size,
             height: size,
@@ -41,9 +55,9 @@ export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = React
         <Image
           source={ART_IMAGES[sister]}
           style={{
-            width: size - 5,
-            height: size - 5,
-            borderRadius: (size - 5) / 2,
+            width: size - 6,
+            height: size - 6,
+            borderRadius: (size - 6) / 2,
           }}
           resizeMode="cover"
         />
@@ -53,37 +67,68 @@ export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = React
 );
 
 /**
- * Cute real Minion Bob badge (for headers & special accents)
+ * Real 3D Minion inside a metallic silver Minion Goggle badge (for headers!)
  */
-export const MinionBadge: React.FC<{ size?: number }> = React.memo(({ size = 46 }) => (
-  <View
-    style={[
-      styles.minionBadgeRing,
-      {
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-      },
-    ]}
-  >
-    <Image
-      source={ART_IMAGES.minionBob}
-      style={{
-        width: size - 6,
-        height: size - 6,
-      }}
-      resizeMode="contain"
-    />
-  </View>
-));
+export const MinionBadge: React.FC<{
+  size?: number;
+  variant?: 'bob' | 'hungry' | 'stuart' | 'tall';
+}> = React.memo(({ size = 46, variant = 'bob' }) => {
+  const src =
+    variant === 'hungry'
+      ? ART_IMAGES.minionHungry
+      : variant === 'stuart'
+      ? ART_IMAGES.minionStuart
+      : variant === 'tall'
+      ? ART_IMAGES.minionTall
+      : ART_IMAGES.minionBob;
+
+  return (
+    <View style={styles.goggleBadgeOuter}>
+      <View style={styles.goggleStrapMini} />
+      <View
+        style={[
+          styles.minionGoggleRing,
+          {
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+          },
+        ]}
+      >
+        <Image
+          source={src}
+          style={{
+            width: size - 6,
+            height: size - 6,
+          }}
+          resizeMode="contain"
+        />
+      </View>
+      <View style={styles.goggleStrapMini} />
+    </View>
+  );
+});
 
 /**
- * Unique boutique Minions + Three Sisters Hero Banner:
- * Real Baby Bob (with Tim) chilling right beside the real Three Sisters
- * inside a soft banana-cream ambient halo on midnight denim!
+ * Unique Real 3D Minion character for each Iloilo Category Card
+ */
+export const CategoryMinion: React.FC<{ categoryId: CategoryId; size?: number }> = React.memo(
+  ({ categoryId, size = 56 }) => (
+    <Image
+      source={CATEGORY_MINION_MAP[categoryId]}
+      style={{ width: size, height: size }}
+      resizeMode="contain"
+    />
+  )
+);
+
+/**
+ * Hero Banner featuring the REAL 5-Minion Squad right up front
+ * alongside the real Three Sisters jumping above them, framed by a subtle
+ * Minion goggle strap & sunny yellow-cream glow!
  */
 export const ThreeSistersBanner: React.FC = React.memo(() => {
-  const enterAnim = useRef(new Animated.Value(0.85)).current;
+  const enterAnim = useRef(new Animated.Value(0.88)).current;
 
   useEffect(() => {
     Animated.timing(enterAnim, {
@@ -95,75 +140,53 @@ export const ThreeSistersBanner: React.FC = React.memo(() => {
   }, [enterAnim]);
 
   const translateY = enterAnim.interpolate({
-    inputRange: [0.85, 1],
+    inputRange: [0.88, 1],
     outputRange: [6, 0],
   });
 
   return (
     <View style={styles.bannerWrap}>
-      {/* Soft centered banana-cream halo + delicate goggle-ring motif */}
+      {/* Minion Goggle Strap + Sunny Banana Glow behind the squad */}
       <View style={styles.haloCenterWrap} pointerEvents="none">
-        <Svg width={320} height={196} viewBox="0 0 320 196">
+        <Svg width={330} height={210} viewBox="0 0 330 210">
           <Defs>
-            <RadialGradient id="bananaHalo" cx="50%" cy="54%" r="50%">
-              <Stop offset="0%" stopColor="#F5DE4E" stopOpacity="0.52" />
-              <Stop offset="58%" stopColor="#F8EA8C" stopOpacity="0.24" />
+            <RadialGradient id="bananaHalo" cx="50%" cy="54%" r="52%">
+              <Stop offset="0%" stopColor="#FFE140" stopOpacity="0.62" />
+              <Stop offset="62%" stopColor="#FFF099" stopOpacity="0.28" />
               <Stop offset="100%" stopColor="#FFFDF2" stopOpacity="0" />
             </RadialGradient>
           </Defs>
-          <Ellipse cx="160" cy="102" rx="150" ry="86" fill="url(#bananaHalo)" />
-          {/* Subtle decorative goggle double-circles watermark */}
-          <Circle
-            cx="126"
-            cy="98"
-            r="56"
-            fill="none"
-            stroke="#B89B1E"
-            strokeOpacity="0.16"
-            strokeWidth="3"
-          />
-          <Circle
-            cx="198"
-            cy="98"
-            r="56"
-            fill="none"
-            stroke="#B89B1E"
-            strokeOpacity="0.16"
-            strokeWidth="3"
-          />
-          {/* Tiny golden sparkles */}
-          <Path
-            d="M32 34 L34 40 L40 42 L34 44 L32 50 L30 44 L24 42 L30 40 Z"
-            fill="#D4B216"
-            opacity="0.9"
-          />
-          <Path
-            d="M286 30 L288 36 L294 38 L288 40 L286 46 L284 40 L278 38 L284 36 Z"
-            fill="#D4B216"
-            opacity="0.88"
-          />
-          <Circle cx="52" cy="152" r="3" fill="#E6B800" opacity="0.65" />
-          <Circle cx="272" cy="148" r="3" fill="#E15B97" opacity="0.55" />
+          <Ellipse cx="165" cy="108" rx="158" ry="92" fill="url(#bananaHalo)" />
+          {/* Subtle Minion Goggle Strap band across center */}
+          <Rect x="0" y="96" width="330" height="16" rx="4" fill="#232018" opacity="0.08" />
+          {/* Metallic silver double-goggle lenses watermark */}
+          <Circle cx="128" cy="104" r="56" fill="#FFFFFF" fillOpacity="0.35" stroke="#B6BCC7" strokeWidth="6" strokeOpacity="0.45" />
+          <Circle cx="202" cy="104" r="56" fill="#FFFFFF" fillOpacity="0.35" stroke="#B6BCC7" strokeWidth="6" strokeOpacity="0.45" />
+          {/* Sparkles */}
+          <Path d="M26 26 L28 32 L34 34 L28 36 L26 42 L24 36 L18 34 L24 32 Z" fill="#D4AC0D" opacity="0.9" />
+          <Path d="M300 24 L302 30 L308 32 L302 34 L300 40 L298 34 L292 32 L298 30 Z" fill="#D4AC0D" opacity="0.9" />
         </Svg>
       </View>
 
       <Animated.View
         style={[
-          styles.charactersRow,
+          styles.squadStage,
           {
             opacity: enterAnim,
             transform: [{ translateY }],
           },
         ]}
       >
-        <Image
-          source={ART_IMAGES.minionBob}
-          style={styles.bobImage}
-          resizeMode="contain"
-        />
+        {/* Real Three Sisters jumping cheerfully behind the Minions */}
         <Image
           source={ART_IMAGES.heroSisters}
-          style={styles.heroImage}
+          style={styles.sistersTopImage}
+          resizeMode="contain"
+        />
+        {/* Real 5-Minion Squad front and center! */}
+        <Image
+          source={ART_IMAGES.minionSquad}
+          style={styles.squadFrontImage}
           resizeMode="contain"
         />
       </Animated.View>
@@ -176,19 +199,15 @@ export const ThreeSistersBanner: React.FC = React.memo(() => {
  */
 export const FluffyEmptyArt: React.FC = React.memo(() => (
   <View style={styles.emptyWrap}>
-    <Svg
-      width={150}
-      height={150}
-      viewBox="0 0 150 150"
-      style={StyleSheet.absoluteFill}
-    >
+    <Svg width={154} height={154} viewBox="0 0 154 154" style={StyleSheet.absoluteFill}>
       <Defs>
         <RadialGradient id="emptyBobHalo" cx="50%" cy="50%" r="50%">
-          <Stop offset="0%" stopColor="#EFE06B" stopOpacity="0.32" />
-          <Stop offset="100%" stopColor="#EFE06B" stopOpacity="0" />
+          <Stop offset="0%" stopColor="#FFE140" stopOpacity="0.48" />
+          <Stop offset="100%" stopColor="#FFE140" stopOpacity="0" />
         </RadialGradient>
       </Defs>
-      <Circle cx="75" cy="75" r="68" fill="url(#emptyBobHalo)" />
+      <Circle cx="77" cy="77" r="70" fill="url(#emptyBobHalo)" />
+      <Circle cx="77" cy="77" r="56" fill="none" stroke="#B6BCC7" strokeWidth="5" strokeOpacity="0.55" />
     </Svg>
     <Image
       source={ART_IMAGES.minionBob}
@@ -199,25 +218,35 @@ export const FluffyEmptyArt: React.FC = React.memo(() => (
 ));
 
 const styles = StyleSheet.create({
-  avatarRing: {
+  goggleRing: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: Colors.goggleSilver,
+    borderWidth: 2.6,
+    borderColor: '#A9B1BE',
     overflow: 'hidden',
   },
-  minionBadgeRing: {
+  goggleBadgeOuter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  goggleStrapMini: {
+    width: 6,
+    height: 10,
+    backgroundColor: '#2B2820',
+    borderRadius: 2,
+  },
+  minionGoggleRing: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.bgCard,
-    borderWidth: 2,
-    borderColor: Colors.goggleSilver,
+    backgroundColor: '#FFF9D6',
+    borderWidth: 3,
+    borderColor: '#AEB6C4',
     overflow: 'hidden',
   },
   bannerWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    height: 196,
+    height: 210,
     width: '100%',
     position: 'relative',
   },
@@ -230,25 +259,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  charactersRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-    gap: 2,
+  squadStage: {
+    width: '100%',
+    height: 206,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    position: 'relative',
   },
-  bobImage: {
-    width: 112,
-    height: 122,
-    marginBottom: 8,
-    marginRight: -10,
+  sistersTopImage: {
+    position: 'absolute',
+    top: 0,
+    right: 12,
+    width: 118,
+    height: 132,
   },
-  heroImage: {
-    width: 175,
-    height: 186,
+  squadFrontImage: {
+    width: 265,
+    height: 142,
+    marginBottom: 2,
+    marginRight: 26,
   },
   emptyWrap: {
-    width: 150,
-    height: 150,
+    width: 154,
+    height: 154,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',

@@ -18,7 +18,7 @@ import {
   StaggerItem,
   TransitionScreen,
 } from '../components/AnimatedPrimitives';
-import { FluffyEmptyArt, SisterAvatar } from '../components/ThreeSistersArt';
+import { FluffyEmptyArt, MinionBadge } from '../components/ThreeSistersArt';
 
 interface AteScreenProps {
   onOpenUpload: () => void;
@@ -94,7 +94,7 @@ export const AteScreen: React.FC<AteScreenProps> = ({ onOpenUpload }) => {
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <SisterAvatar sister="agnes" size={46} />
+            <MinionBadge size={46} variant="hungry" />
             <View>
               <Text style={styles.title}>Ate!</Text>
               <Text style={styles.subtitle}>

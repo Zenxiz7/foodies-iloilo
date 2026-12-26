@@ -11,7 +11,7 @@ import {
   StaggerItem,
   TransitionScreen,
 } from '../components/AnimatedPrimitives';
-import { FluffyEmptyArt, SisterAvatar } from '../components/ThreeSistersArt';
+import { FluffyEmptyArt, MinionBadge } from '../components/ThreeSistersArt';
 
 interface FavoritesScreenProps {
   onOpenRestaurant: (resto: Restaurant) => void;
@@ -43,7 +43,7 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
       >
         {/* Header */}
         <View style={styles.header}>
-          <SisterAvatar sister="edith" size={46} />
+          <MinionBadge size={46} variant="stuart" />
           <View>
             <Text style={styles.title}>Favorites</Text>
             <Text style={styles.subtitle}>

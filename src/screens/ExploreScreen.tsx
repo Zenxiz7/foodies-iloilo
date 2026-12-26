@@ -23,7 +23,12 @@ import {
   StaggerItem,
   TransitionScreen,
 } from '../components/AnimatedPrimitives';
-import { SisterAvatar, ThreeSistersBanner } from '../components/ThreeSistersArt';
+import {
+  CategoryMinion,
+  MinionBadge,
+  SisterAvatar,
+  ThreeSistersBanner,
+} from '../components/ThreeSistersArt';
 import { SpiceBadge } from '../components/SpiceBadge';
 
 interface ExploreScreenProps {
@@ -465,19 +470,20 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.catListContent}
         >
-          {/* Yellow-Focused Category Banner */}
+          {/* Yellow-Focused Minions Category Banner */}
           <LinearGradient
             colors={['#FFE96E', '#FFF6BE']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.catBanner}
           >
-            <SisterAvatar sister={catMeta.sister} size={56} />
+            <CategoryMinion categoryId={selectedCategory} size={64} />
             <View style={{ flex: 1 }}>
               <Text style={styles.catBannerTitle}>{catMeta.title}</Text>
               <Text style={styles.catBannerQuote}>{catMeta.sisterQuote}</Text>
               <Text style={styles.catBannerSub}>{catMeta.subtitle}</Text>
             </View>
+            <SisterAvatar sister={catMeta.sister} size={40} />
           </LinearGradient>
 
           {/* Search inside Category */}
@@ -581,19 +587,22 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.homeContent}
       >
-        {/* Top Wordmark + GF-Safe Switch */}
+        {/* Top Minion-Goggle Wordmark + Non-Spicy Icon Switch */}
         <View style={styles.brandHeader}>
-          <View>
-            <View style={styles.brandTitleRow}>
-              <Text style={styles.brandTitle}>Foodies!</Text>
-              <View style={styles.iloiloPill}>
-                <Ionicons name="location" size={11} color={Colors.textOnYellow} />
-                <Text style={styles.iloiloPillText}>ILOILO ONLY</Text>
+          <View style={styles.brandLeftRow}>
+            <MinionBadge size={44} variant="bob" />
+            <View>
+              <View style={styles.brandTitleRow}>
+                <Text style={styles.brandTitle}>Foodies!</Text>
+                <View style={styles.iloiloPill}>
+                  <Ionicons name="location" size={11} color={Colors.textOnYellow} />
+                  <Text style={styles.iloiloPillText}>ILOILO</Text>
+                </View>
               </View>
+              <Text style={styles.brandSubtitle}>
+                {restaurants.length} Iloilo spots • SQLite
+              </Text>
             </View>
-            <Text style={styles.brandSubtitle}>
-              {restaurants.length} handpicked Iloilo spots • SQLite
-            </Text>
           </View>
 
           <SpringButton
@@ -640,21 +649,25 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           </View>
         </LinearGradient>
 
-        {/* Global Search Bar */}
-        <View style={styles.searchWrap}>
-          <Ionicons name="search" size={18} color={Colors.neonYellowSoft} />
-          <TextInput
-            value={homeQuery}
-            onChangeText={setHomeQuery}
-            placeholder="Search Iloilo resto, district (Jaro, Atria, Molo), or dish..."
-            placeholderTextColor={Colors.textMuted}
-            style={styles.searchInput}
-          />
-          {homeQuery.length > 0 && (
-            <SpringButton onPress={() => setHomeQuery('')}>
-              <Ionicons name="close-circle" size={18} color={Colors.textMuted} />
-            </SpringButton>
-          )}
+        {/* Minion Goggle-Styled Search Bar */}
+        <View style={styles.searchOuter}>
+          <View style={styles.searchStrap} />
+          <View style={styles.searchWrap}>
+            <Ionicons name="search" size={18} color={Colors.neonYellowSoft} />
+            <TextInput
+              value={homeQuery}
+              onChangeText={setHomeQuery}
+              placeholder="Search Iloilo resto, district (Jaro, Atria, Molo), or dish..."
+              placeholderTextColor={Colors.textMuted}
+              style={styles.searchInput}
+            />
+            {homeQuery.length > 0 && (
+              <SpringButton onPress={() => setHomeQuery('')}>
+                <Ionicons name="close-circle" size={18} color={Colors.textMuted} />
+              </SpringButton>
+            )}
+          </View>
+          <View style={styles.searchStrap} />
         </View>
 
         {/* Global Search Results OR 6 Category Grid */}
@@ -710,15 +723,20 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       pullSide={idx % 2 === 0 ? 'left' : 'right'}
                       style={styles.catCard}
                     >
+                      {/* Metallic Minion Goggle Top Strip */}
                       <View style={styles.catCardTop}>
-                        <View style={styles.catIconCircle}>
-                          <Ionicons
-                            name={cat.icon as keyof typeof Ionicons.glyphMap}
-                            size={22}
-                            color={Colors.textPrimary}
-                          />
+                        <View style={styles.goggleIconWrap}>
+                          <View style={styles.goggleIconStrap} />
+                          <View style={styles.catIconCircle}>
+                            <Ionicons
+                              name={cat.icon as keyof typeof Ionicons.glyphMap}
+                              size={20}
+                              color={Colors.textPrimary}
+                            />
+                          </View>
+                          <View style={styles.goggleIconStrap} />
                         </View>
-                        <SisterAvatar sister={cat.sister} size={34} />
+                        <SisterAvatar sister={cat.sister} size={32} />
                       </View>
 
                       <Text style={styles.catCardTitle}>{cat.title}</Text>
@@ -727,14 +745,18 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                       </Text>
 
                       <View style={styles.catCardFooter}>
-                        <Text style={styles.catCardCount}>{count} spots</Text>
-                        <View style={styles.catArrowCircle}>
-                          <Ionicons
-                            name="arrow-forward"
-                            size={13}
-                            color={Colors.textOnYellow}
-                          />
+                        <View>
+                          <Text style={styles.catCardCount}>{count} spots</Text>
+                          <View style={styles.catArrowCircle}>
+                            <Ionicons
+                              name="arrow-forward"
+                              size={12}
+                              color={Colors.textOnYellow}
+                            />
+                          </View>
                         </View>
+                        {/* Real 3D Minion peeking right inside each category card! */}
+                        <CategoryMinion categoryId={cat.id} size={58} />
                       </View>
                     </SpringButton>
                   </StaggerItem>
@@ -760,13 +782,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
+  brandLeftRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
   brandTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 7,
   },
   brandTitle: {
-    fontSize: 30,
+    fontSize: 27,
     fontWeight: '900',
     color: Colors.textPrimary,
     letterSpacing: -0.5,
@@ -871,14 +898,25 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '900',
   },
+  searchOuter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  searchStrap: {
+    width: 8,
+    height: 16,
+    backgroundColor: '#2B2820',
+    borderRadius: 3,
+  },
   searchWrap: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: Colors.bgElevated,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
+    backgroundColor: Colors.bgCard,
+    borderRadius: 22,
+    borderWidth: 2.6,
+    borderColor: '#AEB6C4',
     paddingHorizontal: 14,
     paddingVertical: 11,
   },
@@ -916,58 +954,75 @@ const styles = StyleSheet.create({
   catCard: {
     backgroundColor: Colors.bgCard,
     borderRadius: 22,
-    padding: 15,
-    borderWidth: 1.6,
+    paddingHorizontal: 13,
+    paddingTop: 13,
+    paddingBottom: 8,
+    borderWidth: 1.8,
     borderColor: Colors.neonYellowBorder,
-    minHeight: 168,
+    minHeight: 184,
     justifyContent: 'space-between',
+    overflow: 'hidden',
     ...Shadows.card,
   },
   catCardTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
+  },
+  goggleIconWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  goggleIconStrap: {
+    width: 5,
+    height: 9,
+    backgroundColor: '#2B2820',
+    borderRadius: 2,
   },
   catIconCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: Colors.denimSoft,
-    borderWidth: 1.6,
-    borderColor: Colors.neonYellowBorder,
+    borderWidth: 3,
+    borderColor: '#AEB6C4',
     alignItems: 'center',
     justifyContent: 'center',
   },
   catCardTitle: {
     color: Colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '800',
-    marginBottom: 4,
+    fontSize: 15.5,
+    fontWeight: '900',
+    marginBottom: 3,
   },
   catCardSub: {
     color: Colors.textSecondary,
-    fontSize: 11.5,
-    lineHeight: 16,
+    fontSize: 11.2,
+    lineHeight: 15.5,
   },
   catCardFooter: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     justifyContent: 'space-between',
-    marginTop: 12,
+    marginTop: 6,
   },
   catCardCount: {
     color: Colors.neonYellowSoft,
     fontSize: 12,
     fontWeight: '800',
+    marginBottom: 6,
   },
   catArrowCircle: {
     width: 24,
     height: 24,
     borderRadius: 12,
     backgroundColor: Colors.neonYellow,
+    borderWidth: 1.2,
+    borderColor: '#2B2820',
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: 4,
   },
   searchResultsWrap: {
     gap: 10,
