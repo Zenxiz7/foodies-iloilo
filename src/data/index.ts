@@ -12,6 +12,7 @@ import { SAMGYUP_WINGS_ILOILO } from './samgyupWings';
 import { SAMGYUP_EXTRA_ILOILO } from './samgyupExtra';
 import { HOTPOT_RAMEN_ILOILO } from './hotpotRamen';
 import { HOTPOT_EXTRA_ILOILO } from './hotpotExtra';
+import { SM_CITY_ILOILO_SPOTS } from './smCityIloilo';
 
 export { CATEGORIES };
 
@@ -28,6 +29,7 @@ export const ALL_RESTAURANTS: Restaurant[] = [
   ...SAMGYUP_EXTRA_ILOILO,
   ...HOTPOT_RAMEN_ILOILO,
   ...HOTPOT_EXTRA_ILOILO,
+  ...SM_CITY_ILOILO_SPOTS,
 ];
 
 export const getRestaurantsByCategory = (categoryId: CategoryId): Restaurant[] =>
