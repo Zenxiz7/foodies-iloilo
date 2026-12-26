@@ -16,7 +16,7 @@ import { CATEGORIES, getCategoryMeta } from '../data';
 import { AddDishModal, AddSpotModal } from '../components/AddSpotDishModal';
 import { AgnesRandomRollModal } from '../components/AgnesRandomRollModal';
 import { CategoryId, MenuItem, Restaurant } from '../types';
-import { Colors, Shadows } from '../theme/colors';
+import { ThemeColors, getShadows } from '../theme/colors';
 import { useFoodies } from '../context/FoodiesContext';
 import {
   HeartButton,
@@ -25,7 +25,7 @@ import {
   TransitionScreen,
 } from '../components/AnimatedPrimitives';
 import {
-  CategoryMinion,
+  CardBorderMinions,
   MinionBadge,
   SisterAvatar,
   ThreeSistersBanner,
@@ -58,11 +58,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     toggleFavoriteRestaurant,
     gfSafeOnly,
     toggleGfSafeOnly,
+    darkMode,
+    toggleDarkMode,
+    colors,
+    shadows,
     customDishPhotos,
     setDishPhoto,
     addCustomRestaurant,
     addCustomDish,
   } = useFoodies();
+
+  const styles = useMemo(() => createStyles(colors, shadows), [colors, shadows]);
 
   const [homeQuery, setHomeQuery] = useState('');
   const [catQuery, setCatQuery] = useState('');
@@ -75,7 +81,6 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     scopeLabel: string;
   }>({ open: false, pool: [], scopeLabel: 'All Iloilo' });
 
-  // Always resolve the freshest restaurant object from SQLite state (so newly added dishes appear instantly)
   const activeRestaurant = useMemo(() => {
     if (!selectedRestaurant) return null;
     return restaurants.find((r) => r.id === selectedRestaurant.id) ?? selectedRestaurant;
@@ -135,7 +140,6 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     });
   };
 
-  // Global search results on home screen
   const globalSearchResults = useMemo(() => {
     const q = homeQuery.trim().toLowerCase();
     if (!q) return [];
@@ -148,7 +152,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   }, [homeQuery, restaurants]);
 
   // =========================================================================
-  // 3. RESTAURANT DETAIL VIEW (Best Sellers, Full Menu, Prices, Spicy Check)
+  // 3. RESTAURANT DETAIL VIEW
   // =========================================================================
   if (activeRestaurant) {
     const catMeta = getCategoryMeta(activeRestaurant.categoryId);
@@ -170,6 +174,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
     const renderMenuCard = (item: MenuItem, idx: number) => {
       const userPhoto = customDishPhotos[item.id];
+      const hasShrimpFlag = itemHasShrimp(item);
       return (
         <StaggerItem key={item.id} index={idx}>
           <View
@@ -196,7 +201,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     <Text style={styles.menuName}>{item.name}</Text>
                     {item.isBestSeller && (
                       <View style={styles.bestSellerMiniTag}>
-                        <Ionicons name="star" size={10} color={Colors.textOnYellow} />
+                        <Ionicons name="star" size={10} color={colors.textOnYellow} />
                         <Text style={styles.bestSellerMiniTagText}>BEST SELLER</Text>
                       </View>
                     )}
@@ -208,10 +213,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
                 <Text style={styles.menuDesc}>{item.description}</Text>
 
-                {(item.spiceLevel !== 'none' || itemHasShrimp(item) || item.spiceNote) ? (
+                {(item.spiceLevel !== 'none' || hasShrimpFlag || item.spiceNote) ? (
                   <View style={styles.menuFooter}>
                     <SpiceBadge level={item.spiceLevel} compact />
-                    <ShrimpBadge show={itemHasShrimp(item)} compact />
+                    <ShrimpBadge show={hasShrimpFlag} compact />
                     {item.spiceNote ? (
                       <Text style={styles.spiceNoteText}>{item.spiceNote}</Text>
                     ) : null}
@@ -223,14 +228,14 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     onPress={() => openRealPhotosSearch(activeRestaurant.name, item.name)}
                     style={styles.dishMiniBtn}
                   >
-                    <Ionicons name="search" size={12} color={Colors.neonYellowSoft} />
+                    <Ionicons name="search" size={12} color={colors.neonYellowSoft} />
                     <Text style={styles.dishMiniBtnText}>See Real Photo</Text>
                   </SpringButton>
                   <SpringButton
                     onPress={() => handleAttachDishPhoto(item.id)}
                     style={styles.dishMiniBtn}
                   >
-                    <Ionicons name="camera-outline" size={12} color={Colors.textSecondary} />
+                    <Ionicons name="camera-outline" size={12} color={colors.textSecondary} />
                     <Text style={styles.dishMiniBtnMuted}>
                       {userPhoto ? 'Change Photo' : 'Add Photo'}
                     </Text>
@@ -248,217 +253,224 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         transitionKey={`resto-${activeRestaurant.id}`}
         direction="right"
       >
-        {/* Top Bar */}
-        <View style={styles.detailTopBar}>
-          <SpringButton
-            onPress={() => {
-              setMenuFilter('all');
-              onSelectRestaurant(null);
-            }}
-            pullSide="left"
-            style={styles.backBtn}
-          >
-            <Ionicons name="chevron-back" size={22} color={Colors.textPrimary} />
-            <Text style={styles.backBtnText}>Back</Text>
-          </SpringButton>
-
-          <View style={styles.detailTopActions}>
+        <View style={styles.pageBg}>
+          <View style={styles.detailTopBar}>
             <SpringButton
-              onPress={() => onOpenAteUpload(activeRestaurant)}
-              style={styles.logAteBtn}
+              onPress={() => {
+                setMenuFilter('all');
+                onSelectRestaurant(null);
+              }}
+              pullSide="left"
+              style={styles.backBtn}
             >
-              <Ionicons name="camera" size={15} color={Colors.textOnYellow} />
-              <Text style={styles.logAteBtnText}>Log to Ate!</Text>
+              <Ionicons name="chevron-back" size={20} color={colors.textPrimary} />
+              <Text style={styles.backBtnText}>Back</Text>
             </SpringButton>
-            <HeartButton
-              isFavorite={isRestaurantFavorite(activeRestaurant.id)}
-              onToggle={() => toggleFavoriteRestaurant(activeRestaurant.id)}
-              size={20}
-            />
+
+            <View style={styles.detailTopActions}>
+              <SpringButton
+                onPress={() => onOpenAteUpload(activeRestaurant)}
+                style={styles.logAteBtn}
+              >
+                <Ionicons name="camera" size={15} color={colors.textOnYellow} />
+                <Text style={styles.logAteBtnText}>Log to Ate!</Text>
+              </SpringButton>
+              <HeartButton
+                isFavorite={isRestaurantFavorite(activeRestaurant.id)}
+                onToggle={() => toggleFavoriteRestaurant(activeRestaurant.id)}
+                size={20}
+              />
+            </View>
           </View>
-        </View>
 
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.detailContent}
-        >
-          {/* Hero Info Card */}
-          <LinearGradient
-            colors={['#FFE96E', '#FFF6BE']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.restoHeroCard}
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.detailContent}
           >
-            <View style={styles.restoHeroTop}>
-              <View style={styles.districtTag}>
-                <Ionicons name="location" size={12} color={Colors.neonYellowSoft} />
-                <Text style={styles.districtTagText}>
-                  {activeRestaurant.district} • Iloilo
-                </Text>
-              </View>
-              <Text style={styles.priceTierBadge}>{activeRestaurant.priceTier}</Text>
+            {/* Minimalist Yellow Hero Card with Peeking Minions */}
+            <View style={styles.restoHeroOuter}>
+              <CardBorderMinions pairIndex={2} sizeScale={0.92} />
+              <LinearGradient
+                colors={[colors.bannerGradStart, colors.bannerGradEnd]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.restoHeroCard}
+              >
+                <View style={styles.restoHeroTop}>
+                  <View style={styles.districtTag}>
+                    <Ionicons name="location" size={12} color={colors.neonYellowSoft} />
+                    <Text style={styles.districtTagText}>
+                      {activeRestaurant.district} • Iloilo
+                    </Text>
+                  </View>
+                  <Text style={styles.priceTierBadge}>{activeRestaurant.priceTier}</Text>
+                </View>
+
+                <Text style={styles.restoHeroTitle}>{activeRestaurant.name}</Text>
+                <Text style={styles.restoHeroTagline}>{activeRestaurant.tagline}</Text>
+
+                <View style={styles.metaList}>
+                  <View style={styles.metaRow}>
+                    <Ionicons name="map-outline" size={14} color={colors.textMuted} />
+                    <Text style={styles.metaText}>{activeRestaurant.address}</Text>
+                  </View>
+                  <View style={styles.metaRow}>
+                    <Ionicons name="time-outline" size={14} color={colors.textMuted} />
+                    <Text style={styles.metaText}>{activeRestaurant.hours}</Text>
+                  </View>
+                </View>
+
+                <View style={styles.gfTipBox}>
+                  <SisterAvatar sister={catMeta?.sister ?? 'agnes'} size={38} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.gfTipHeading}>
+                      {spicyCount > 0 && shrimpCount > 0
+                        ? `Alerts • ${spicyCount} Spicy • 🦐 ${shrimpCount} Shrimp`
+                        : spicyCount > 0
+                        ? `Spice Alert • ${spicyCount} Spicy / Mild Item${spicyCount > 1 ? 's' : ''}`
+                        : shrimpCount > 0
+                        ? `Shrimp Alert • 🦐 ${shrimpCount} Shrimp Item${shrimpCount > 1 ? 's' : ''}`
+                        : 'Food Guide'}
+                    </Text>
+                    <Text style={styles.gfTipText}>{activeRestaurant.gfTip}</Text>
+                  </View>
+                </View>
+              </LinearGradient>
             </View>
 
-            <Text style={styles.restoHeroTitle}>{activeRestaurant.name}</Text>
-            <Text style={styles.restoHeroTagline}>{activeRestaurant.tagline}</Text>
-
-            <View style={styles.metaList}>
-              <View style={styles.metaRow}>
-                <Ionicons name="map-outline" size={14} color={Colors.textMuted} />
-                <Text style={styles.metaText}>{activeRestaurant.address}</Text>
+            {/* Best Sellers */}
+            {bestSellers.length > 0 && (
+              <View style={styles.sectionBlock}>
+                <View style={styles.sectionHeaderRow}>
+                  <Ionicons name="sparkles" size={17} color={colors.neonYellowSoft} />
+                  <Text style={styles.sectionTitle}>Best Sellers</Text>
+                </View>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.bestSellerScroll}
+                >
+                  {bestSellers.map((bs) => {
+                    const userPhoto = customDishPhotos[bs.id];
+                    return (
+                      <View key={bs.id} style={styles.bestSellerCard}>
+                        {userPhoto ? (
+                          <View style={styles.bestSellerImgWrap}>
+                            <Image
+                              source={{ uri: userPhoto }}
+                              style={styles.bestSellerImg}
+                              resizeMode="cover"
+                            />
+                          </View>
+                        ) : null}
+                        <View style={styles.bestSellerBody}>
+                          <View style={styles.bestSellerTop}>
+                            <View style={styles.bestSellerCrown}>
+                              <Ionicons name="star" size={11} color={colors.textOnYellow} />
+                              <Text style={styles.bestSellerCrownText}>MUST TRY</Text>
+                            </View>
+                            <Text style={styles.bestSellerPrice}>
+                              {formatPrice(bs.price)}
+                            </Text>
+                          </View>
+                          <Text style={styles.bestSellerName} numberOfLines={2}>
+                            {bs.name}
+                          </Text>
+                          <Text style={styles.bestSellerDesc} numberOfLines={3}>
+                            {bs.description}
+                          </Text>
+                          <View style={styles.bestSellerBottom}>
+                            <View style={styles.bestBadgesRow}>
+                              <SpiceBadge level={bs.spiceLevel} compact />
+                              <ShrimpBadge show={itemHasShrimp(bs)} compact />
+                            </View>
+                            <SpringButton
+                              onPress={() => openRealPhotosSearch(activeRestaurant.name, bs.name)}
+                              style={styles.bestPhotoBtn}
+                            >
+                              <Ionicons name="images-outline" size={13} color={colors.neonYellowSoft} />
+                            </SpringButton>
+                          </View>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </ScrollView>
               </View>
-              <View style={styles.metaRow}>
-                <Ionicons name="time-outline" size={14} color={Colors.textMuted} />
-                <Text style={styles.metaText}>{activeRestaurant.hours}</Text>
-              </View>
-            </View>
+            )}
 
-            {/* Spice & Shrimp Alert Banner */}
-            <View style={styles.gfTipBox}>
-              <SisterAvatar sister={catMeta?.sister ?? 'agnes'} size={40} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.gfTipHeading}>
-                  {spicyCount > 0 && shrimpCount > 0
-                    ? `Alerts • ${spicyCount} Spicy • 🦐 ${shrimpCount} Shrimp`
-                    : spicyCount > 0
-                    ? `Spice Alert • ${spicyCount} Spicy / Mild Item${spicyCount > 1 ? 's' : ''}`
-                    : shrimpCount > 0
-                    ? `Shrimp Alert • 🦐 ${shrimpCount} Shrimp Item${shrimpCount > 1 ? 's' : ''}`
-                    : 'Food Guide'}
-                </Text>
-                <Text style={styles.gfTipText}>{activeRestaurant.gfTip}</Text>
-              </View>
-            </View>
-          </LinearGradient>
-
-          {/* Best Sellers Spotlight */}
-          {bestSellers.length > 0 && (
+            {/* Full Menu + Filters */}
             <View style={styles.sectionBlock}>
-              <View style={styles.sectionHeaderRow}>
-                <Ionicons name="sparkles" size={18} color={Colors.neonYellowSoft} />
-                <Text style={styles.sectionTitle}>Best Sellers</Text>
+              <View style={[styles.sectionHeaderRow, { justifyContent: 'space-between' }]}>
+                <View style={styles.sectionHeaderRow}>
+                  <Ionicons name="restaurant" size={17} color={colors.neonYellowSoft} />
+                  <Text style={styles.sectionTitle}>
+                    Full Menu ({activeRestaurant.menu.length} Items)
+                  </Text>
+                </View>
+                <SpringButton
+                  onPress={() => setAddDishOpen(true)}
+                  style={styles.addMiniBtn}
+                >
+                  <Ionicons name="add" size={14} color={colors.textOnYellow} />
+                  <Text style={styles.addMiniBtnText}>Add Dish</Text>
+                </SpringButton>
               </View>
+
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.bestSellerScroll}
+                contentContainerStyle={styles.filterPillsRow}
               >
-                {bestSellers.map((bs) => {
-                  const userPhoto = customDishPhotos[bs.id];
+                {[
+                  { key: 'all' as MenuFilter, label: `All (${activeRestaurant.menu.length})` },
+                  ...(spicyCount > 0
+                    ? [{ key: 'gf-safe' as MenuFilter, label: `Hide Spicy (${gfSafeCount})` }]
+                    : []),
+                  ...(shrimpCount > 0
+                    ? [{ key: 'no-shrimp' as MenuFilter, label: `No Shrimp (${noShrimpCount})` }]
+                    : []),
+                  { key: 'best-sellers' as MenuFilter, label: `Best Sellers (${bestSellers.length})` },
+                ].map((tab) => {
+                  const isActive = menuFilter === tab.key;
                   return (
-                    <View key={bs.id} style={styles.bestSellerCard}>
-                      {userPhoto ? (
-                        <View style={styles.bestSellerImgWrap}>
-                          <Image
-                            source={{ uri: userPhoto }}
-                            style={styles.bestSellerImg}
-                            resizeMode="cover"
-                          />
-                        </View>
-                      ) : null}
-                      <View style={styles.bestSellerBody}>
-                        <View style={styles.bestSellerTop}>
-                          <View style={styles.bestSellerCrown}>
-                            <Ionicons name="star" size={11} color={Colors.textOnYellow} />
-                            <Text style={styles.bestSellerCrownText}>MUST TRY</Text>
-                          </View>
-                          <Text style={styles.bestSellerPrice}>
-                            {formatPrice(bs.price)}
-                          </Text>
-                        </View>
-                        <Text style={styles.bestSellerName} numberOfLines={2}>
-                          {bs.name}
-                        </Text>
-                        <Text style={styles.bestSellerDesc} numberOfLines={3}>
-                          {bs.description}
-                        </Text>
-                        <View style={styles.bestSellerBottom}>
-                          <View style={styles.bestBadgesRow}>
-                            <SpiceBadge level={bs.spiceLevel} compact />
-                            <ShrimpBadge show={itemHasShrimp(bs)} compact />
-                          </View>
-                          <SpringButton
-                            onPress={() => openRealPhotosSearch(activeRestaurant.name, bs.name)}
-                            style={styles.bestPhotoBtn}
-                          >
-                            <Ionicons name="images-outline" size={13} color={Colors.neonYellowSoft} />
-                          </SpringButton>
-                        </View>
-                      </View>
-                    </View>
+                    <SpringButton
+                      key={tab.key}
+                      onPress={() => setMenuFilter(tab.key)}
+                      style={[styles.filterPill, isActive && styles.filterPillActive]}
+                    >
+                      <Text
+                        style={[
+                          styles.filterPillText,
+                          isActive && styles.filterPillTextActive,
+                        ]}
+                      >
+                        {tab.label}
+                      </Text>
+                    </SpringButton>
                   );
                 })}
               </ScrollView>
-            </View>
-          )}
 
-          {/* Full Menu Section + Spice Filters */}
-          <View style={styles.sectionBlock}>
-            <View style={[styles.sectionHeaderRow, { justifyContent: 'space-between' }]}>
-              <View style={styles.sectionHeaderRow}>
-                <Ionicons name="restaurant" size={18} color={Colors.neonYellowSoft} />
-                <Text style={styles.sectionTitle}>
-                  Full Menu ({activeRestaurant.menu.length} Items)
-                </Text>
+              <View style={styles.menuList}>
+                {filteredMenu.map((item, idx) => renderMenuCard(item, idx))}
               </View>
-              <SpringButton
-                onPress={() => setAddDishOpen(true)}
-                style={styles.addMiniBtn}
-              >
-                <Ionicons name="add" size={14} color={Colors.textOnYellow} />
-                <Text style={styles.addMiniBtnText}>Add Dish</Text>
-              </SpringButton>
             </View>
+          </ScrollView>
 
-            <View style={styles.filterPillsRow}>
-              {[
-                { key: 'all' as MenuFilter, label: `All (${activeRestaurant.menu.length})` },
-                ...(spicyCount > 0
-                  ? [{ key: 'gf-safe' as MenuFilter, label: `Hide Spicy (${gfSafeCount})` }]
-                  : []),
-                ...(shrimpCount > 0
-                  ? [{ key: 'no-shrimp' as MenuFilter, label: `No Shrimp (${noShrimpCount})` }]
-                  : []),
-                { key: 'best-sellers' as MenuFilter, label: `Best Sellers (${bestSellers.length})` },
-              ].map((tab) => {
-                const isActive = menuFilter === tab.key;
-                return (
-                  <SpringButton
-                    key={tab.key}
-                    onPress={() => setMenuFilter(tab.key)}
-                    style={[styles.filterPill, isActive && styles.filterPillActive]}
-                  >
-                    <Text
-                      style={[
-                        styles.filterPillText,
-                        isActive && styles.filterPillTextActive,
-                      ]}
-                    >
-                      {tab.label}
-                    </Text>
-                  </SpringButton>
-                );
-              })}
-            </View>
-
-            <View style={styles.menuList}>
-              {filteredMenu.map((item, idx) => renderMenuCard(item, idx))}
-            </View>
-          </View>
-        </ScrollView>
-
-        <AddDishModal
-          visible={addDishOpen}
-          restaurantName={activeRestaurant.name}
-          onClose={() => setAddDishOpen(false)}
-          onSave={(item) => addCustomDish(activeRestaurant.id, item)}
-        />
+          <AddDishModal
+            visible={addDishOpen}
+            restaurantName={activeRestaurant.name}
+            onClose={() => setAddDishOpen(false)}
+            onSave={(newItem) => addCustomDish(activeRestaurant.id, newItem)}
+          />
+        </View>
       </TransitionScreen>
     );
   }
 
   // =========================================================================
-  // 2. CATEGORY RESTAURANT LIST VIEW (Smooth transition when clicking category)
+  // 2. CATEGORY RESTAURANT LIST VIEW
   // =========================================================================
   if (selectedCategory) {
     const catMeta = getCategoryMeta(selectedCategory)!;
@@ -476,185 +488,195 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
     return (
       <TransitionScreen transitionKey={`cat-${selectedCategory}`} direction="right">
-        {/* Category Header */}
-        <View style={styles.catHeader}>
-          <SpringButton
-            onPress={() => {
-              setCatQuery('');
-              onSelectCategory(null);
-            }}
-            pullSide="left"
-            style={styles.backBtn}
-          >
-            <Ionicons name="chevron-back" size={22} color={Colors.textPrimary} />
-            <Text style={styles.backBtnText}>Categories</Text>
-          </SpringButton>
-          <View style={styles.catHeaderRight}>
+        <View style={styles.pageBg}>
+          <View style={styles.catHeader}>
             <SpringButton
-              onPress={() => setAddSpotOpen(true)}
-              style={styles.addMiniBtn}
+              onPress={() => {
+                setCatQuery('');
+                onSelectCategory(null);
+              }}
+              pullSide="left"
+              style={styles.backBtn}
             >
-              <Ionicons name="add" size={14} color={Colors.textOnYellow} />
-              <Text style={styles.addMiniBtnText}>Add Spot</Text>
+              <Ionicons name="chevron-back" size={20} color={colors.textPrimary} />
+              <Text style={styles.backBtnText}>Categories</Text>
             </SpringButton>
-            <View style={styles.countPill}>
-              <Text style={styles.countPillText}>{rawList.length} Spots</Text>
-            </View>
-          </View>
-        </View>
-
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.catListContent}
-        >
-          {/* Yellow-Focused Minions Category Banner + Agnes Random Roll */}
-          <LinearGradient
-            colors={['#FFE96E', '#FFF6BE']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.catBanner}
-          >
-            <View style={styles.catBannerTopRow}>
-              <CategoryMinion categoryId={selectedCategory} size={64} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.catBannerTitle}>{catMeta.title}</Text>
-                <Text style={styles.catBannerQuote}>{catMeta.sisterQuote}</Text>
-                <Text style={styles.catBannerSub}>{catMeta.subtitle}</Text>
-              </View>
-              <SisterAvatar sister={catMeta.sister} size={40} />
-            </View>
-
-            <View style={styles.catBannerRollRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.catRollHeadline}>Can't pick in {catMeta.title}?</Text>
-                <Text style={styles.catRollSub}>Let Agnes roll a random spot for you!</Text>
-              </View>
+            <View style={styles.catHeaderRight}>
               <SpringButton
-                onPress={() => handleCategoryRandomRoll(rawList, catMeta.title)}
-                pullSide="right"
-                style={styles.catRollBtn}
+                onPress={() => setAddSpotOpen(true)}
+                style={styles.addMiniBtn}
               >
-                <Ionicons name="dice" size={16} color={Colors.textOnYellow} />
-                <Text style={styles.catRollBtnText}>Random Roll!</Text>
+                <Ionicons name="add" size={14} color={colors.textOnYellow} />
+                <Text style={styles.addMiniBtnText}>Add Spot</Text>
               </SpringButton>
+              <View style={styles.countPill}>
+                <Text style={styles.countPillText}>{rawList.length} Spots</Text>
+              </View>
             </View>
-          </LinearGradient>
-
-          {/* Search inside Category */}
-          <View style={styles.searchWrap}>
-            <Ionicons name="search" size={18} color={Colors.neonYellowSoft} />
-            <TextInput
-              value={catQuery}
-              onChangeText={setCatQuery}
-              placeholder={`Search ${catMeta.title} or Iloilo district...`}
-              placeholderTextColor={Colors.textMuted}
-              style={styles.searchInput}
-            />
-            {catQuery.length > 0 && (
-              <SpringButton onPress={() => setCatQuery('')}>
-                <Ionicons name="close-circle" size={18} color={Colors.textMuted} />
-              </SpringButton>
-            )}
           </View>
 
-          {/* Restaurant Cards */}
-          <View style={styles.restoList}>
-            {list.map((resto, index) => {
-              const topBest = resto.menu.find((m) => m.isBestSeller) ?? resto.menu[0];
-              const spicyItemsCount = resto.menu.filter((m) => m.spiceLevel !== 'none').length;
-              const shrimpItemsCount = resto.menu.filter((m) => itemHasShrimp(m)).length;
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.catListContent}
+          >
+            {/* Minimalist Yellow Category Banner with Top-Left & Top-Right Peeking Minions */}
+            <View style={styles.catBannerOuter}>
+              <CardBorderMinions pairIndex={1} sizeScale={0.92} />
+              <LinearGradient
+                colors={[colors.bannerGradStart, colors.bannerGradEnd]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.catBanner}
+              >
+                <View style={styles.catBannerTopRow}>
+                  <View style={styles.catBannerIconBox}>
+                    <Ionicons
+                      name={catMeta.icon as keyof typeof Ionicons.glyphMap}
+                      size={22}
+                      color={colors.textOnYellow}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.catBannerTitle}>{catMeta.title}</Text>
+                    <Text style={styles.catBannerSub}>{catMeta.subtitle}</Text>
+                  </View>
+                  <SisterAvatar sister={catMeta.sister} size={38} />
+                </View>
 
-              return (
-                <StaggerItem key={resto.id} index={index}>
+                <View style={styles.catBannerRollRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.catRollHeadline}>Can't pick in {catMeta.title}?</Text>
+                    <Text style={styles.catRollSub}>Let Agnes roll a random spot for you!</Text>
+                  </View>
                   <SpringButton
-                    onPress={() => openRestaurant(resto)}
-                    style={styles.restoCard}
+                    onPress={() => handleCategoryRandomRoll(rawList, catMeta.title)}
+                    pullSide="right"
+                    style={styles.catRollBtn}
                   >
-                    <View style={styles.restoCardHeader}>
-                      <View style={{ flex: 1, paddingRight: 10 }}>
-                        <View style={styles.restoCardTopMeta}>
-                          <Text style={styles.restoCardDistrict}>
-                            {resto.district}
-                          </Text>
-                          <Text style={styles.restoCardTier}>{resto.priceTier}</Text>
-                        </View>
-                        <Text style={styles.restoCardName}>{resto.name}</Text>
-                      </View>
-                      <HeartButton
-                        isFavorite={isRestaurantFavorite(resto.id)}
-                        onToggle={() => toggleFavoriteRestaurant(resto.id)}
-                        size={19}
-                      />
-                    </View>
-
-                    <Text style={styles.restoCardTagline} numberOfLines={2}>
-                      {resto.tagline}
-                    </Text>
-
-                    <View style={styles.restoCardDivider} />
-
-                    <View style={styles.restoCardBottom}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.bestPreviewLabel}>
-                          BEST SELLER • {resto.menu.length} MENU ITEMS
-                        </Text>
-                        <Text style={styles.bestPreviewName} numberOfLines={1}>
-                          {topBest
-                            ? `${topBest.name} • ${formatPrice(topBest.price)}`
-                            : 'Tap to add menu items'}
-                        </Text>
-                      </View>
-                      {(spicyItemsCount > 0 || shrimpItemsCount > 0) ? (
-                        <View style={styles.cardAlertsRow}>
-                          {spicyItemsCount > 0 ? (
-                            <View style={styles.spicyCountBadge}>
-                              <Ionicons name="flame" size={12} color={Colors.spicy} />
-                              <Text style={styles.spicyCountText}>
-                                {spicyItemsCount} Spicy
-                              </Text>
-                            </View>
-                          ) : null}
-                          {shrimpItemsCount > 0 ? (
-                            <View style={styles.shrimpCountBadge}>
-                              <Text style={styles.shrimpCountText}>
-                                🦐 {shrimpItemsCount}
-                              </Text>
-                            </View>
-                          ) : null}
-                        </View>
-                      ) : null}
-                    </View>
+                    <Ionicons name="dice" size={16} color={colors.textOnYellow} />
+                    <Text style={styles.catRollBtnText}>Random Roll!</Text>
                   </SpringButton>
-                </StaggerItem>
-              );
-            })}
-          </View>
-        </ScrollView>
+                </View>
+              </LinearGradient>
+            </View>
 
-        <AddSpotModal
-          visible={addSpotOpen}
-          categoryId={selectedCategory}
-          categoryTitle={catMeta.title}
-          onClose={() => setAddSpotOpen(false)}
-          onSave={(newResto) => addCustomRestaurant(newResto)}
-        />
+            {/* Minimalist Search inside Category */}
+            <View style={styles.searchWrap}>
+              <Ionicons name="search" size={17} color={colors.neonYellowSoft} />
+              <TextInput
+                value={catQuery}
+                onChangeText={setCatQuery}
+                placeholder={`Search ${catMeta.title} or Iloilo district...`}
+                placeholderTextColor={colors.textMuted}
+                style={styles.searchInput}
+              />
+              {catQuery.length > 0 && (
+                <SpringButton onPress={() => setCatQuery('')}>
+                  <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+                </SpringButton>
+              )}
+            </View>
 
-        <AgnesRandomRollModal
-          visible={rollModalState.open}
-          pool={rollModalState.pool}
-          scopeLabel={rollModalState.scopeLabel}
-          onClose={() => setRollModalState((prev) => ({ ...prev, open: false }))}
-          onSelectRestaurant={(picked) => {
-            onSelectCategory(picked.categoryId);
-            openRestaurant(picked);
-          }}
-        />
+            {/* Minimalist Restaurant Cards with Top-Left & Top-Right Peeking Minions */}
+            <View style={styles.restoList}>
+              {list.map((resto, index) => {
+                const topBest = resto.menu.find((m) => m.isBestSeller) ?? resto.menu[0];
+                const spicyItemsCount = resto.menu.filter((m) => m.spiceLevel !== 'none').length;
+                const shrimpItemsCount = resto.menu.filter((m) => itemHasShrimp(m)).length;
+
+                return (
+                  <StaggerItem key={resto.id} index={index}>
+                    <SpringButton
+                      onPress={() => openRestaurant(resto)}
+                      style={styles.restoCard}
+                    >
+                      <CardBorderMinions pairIndex={index} sizeScale={0.76} />
+                      <View style={styles.restoCardHeader}>
+                        <View style={{ flex: 1, paddingRight: 10 }}>
+                          <View style={styles.restoCardTopMeta}>
+                            <Text style={styles.restoCardDistrict}>
+                              {resto.district}
+                            </Text>
+                            <Text style={styles.restoCardTier}>{resto.priceTier}</Text>
+                          </View>
+                          <Text style={styles.restoCardName}>{resto.name}</Text>
+                        </View>
+                        <HeartButton
+                          isFavorite={isRestaurantFavorite(resto.id)}
+                          onToggle={() => toggleFavoriteRestaurant(resto.id)}
+                          size={19}
+                        />
+                      </View>
+
+                      <Text style={styles.restoCardTagline} numberOfLines={2}>
+                        {resto.tagline}
+                      </Text>
+
+                      <View style={styles.restoCardDivider} />
+
+                      <View style={styles.restoCardBottom}>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.bestPreviewLabel}>
+                            BEST SELLER • {resto.menu.length} MENU ITEMS
+                          </Text>
+                          <Text style={styles.bestPreviewName} numberOfLines={1}>
+                            {topBest
+                              ? `${topBest.name} • ${formatPrice(topBest.price)}`
+                              : 'Tap to add menu items'}
+                          </Text>
+                        </View>
+                        {(spicyItemsCount > 0 || shrimpItemsCount > 0) ? (
+                          <View style={styles.cardAlertsRow}>
+                            {spicyItemsCount > 0 ? (
+                              <View style={styles.spicyCountBadge}>
+                                <Ionicons name="flame" size={12} color={colors.spicy} />
+                                <Text style={styles.spicyCountText}>
+                                  {spicyItemsCount} Spicy
+                                </Text>
+                              </View>
+                            ) : null}
+                            {shrimpItemsCount > 0 ? (
+                              <View style={styles.shrimpCountBadge}>
+                                <Text style={styles.shrimpCountText}>
+                                  🦐 {shrimpItemsCount}
+                                </Text>
+                              </View>
+                            ) : null}
+                          </View>
+                        ) : null}
+                      </View>
+                    </SpringButton>
+                  </StaggerItem>
+                );
+              })}
+            </View>
+          </ScrollView>
+
+          <AddSpotModal
+            visible={addSpotOpen}
+            categoryId={selectedCategory}
+            categoryTitle={catMeta.title}
+            onClose={() => setAddSpotOpen(false)}
+            onSave={(newResto) => addCustomRestaurant(newResto)}
+          />
+
+          <AgnesRandomRollModal
+            visible={rollModalState.open}
+            pool={rollModalState.pool}
+            scopeLabel={rollModalState.scopeLabel}
+            onClose={() => setRollModalState((prev) => ({ ...prev, open: false }))}
+            onSelectRestaurant={(picked) => {
+              onSelectCategory(picked.categoryId);
+              openRestaurant(picked);
+            }}
+          />
+        </View>
       </TransitionScreen>
     );
   }
 
   // =========================================================================
-  // 1. HOME / CATEGORIES EXPLORE VIEW
+  // 1. HOME / CATEGORIES EXPLORE VIEW (Yellow Minimalist + Peeking Minions + Dark Mode)
   // =========================================================================
   return (
     <TransitionScreen transitionKey="home-categories" direction="left">
@@ -663,10 +685,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         style={styles.homeScroll}
         contentContainerStyle={styles.homeScrollContent}
       >
-        {/* Smooth Sunlit Yellow Top Backdrop fading cleanly into warm white */}
+        {/* Minimalist Sunlit Yellow / Warm Dark Top Wash */}
         <LinearGradient
-          colors={['#FFE148', '#FFF2A6', '#FFFBE6']}
-          locations={[0, 0.58, 1]}
+          colors={[colors.heroWashStart, colors.heroWashMid, colors.heroWashEnd]}
+          locations={[0, 0.56, 1]}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
           style={styles.exploreTopWash}
@@ -674,15 +696,15 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         />
 
         <View style={styles.homeContent}>
-          {/* Top Minion-Goggle Wordmark + Non-Spicy Icon Switch */}
+          {/* Minimalist Brand Header + Dark Mode & Non-Spicy Toggles */}
           <View style={styles.brandHeader}>
             <View style={styles.brandLeftRow}>
-              <MinionBadge size={44} variant="bob" />
+              <MinionBadge size={42} variant="bob" />
               <View>
                 <View style={styles.brandTitleRow}>
                   <Text style={styles.brandTitle}>Foodies!</Text>
                   <View style={styles.iloiloPill}>
-                    <Ionicons name="location" size={11} color={Colors.textOnYellow} />
+                    <Ionicons name="location" size={10} color={colors.textOnYellow} />
                     <Text style={styles.iloiloPillText}>ILOILO</Text>
                   </View>
                 </View>
@@ -692,159 +714,172 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </View>
             </View>
 
-            <SpringButton
-              onPress={toggleGfSafeOnly}
-              style={[styles.gfSwitchBtn, gfSafeOnly && styles.gfSwitchBtnActive]}
-              accessibilityLabel={gfSafeOnly ? 'Non-spicy filter on' : 'Toggle non-spicy filter'}
-            >
-              <Ionicons
-                name={gfSafeOnly ? 'shield-checkmark' : 'flame-outline'}
-                size={18}
-                color={gfSafeOnly ? Colors.gfSafe : Colors.neonYellowSoft}
-              />
-            </SpringButton>
-          </View>
-
-          {/* Gru + Three Sisters + Minions & Giant Moon Dashboard Hero Card */}
-          <View style={styles.sistersCard}>
-            <ThreeSistersBanner />
-
-            <View style={styles.sistersFooter}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.sistersHeadline}>
-                  Can't decide where to eat in Iloilo?
-                </Text>
-                <Text style={styles.sistersSub}>
-                  Tap to pull tonight's Iloilo food date!
-                </Text>
-              </View>
+            <View style={styles.headerActionsRow}>
+              {/* Dark Mode Toggle */}
               <SpringButton
-                onPress={handleSurpriseDate}
-                pullSide="right"
-                style={styles.surpriseBtn}
+                onPress={toggleDarkMode}
+                style={[styles.iconSwitchBtn, darkMode && styles.darkBtnActive]}
+                accessibilityLabel={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
               >
-                <Ionicons name="dice" size={16} color={Colors.textOnYellow} />
-                <Text style={styles.surpriseBtnText}>Pick Date!</Text>
+                <Ionicons
+                  name={darkMode ? 'sunny' : 'moon-outline'}
+                  size={18}
+                  color={darkMode ? colors.neonYellow : colors.neonYellowSoft}
+                />
+              </SpringButton>
+
+              {/* Non-Spicy Mode Toggle (icon only) */}
+              <SpringButton
+                onPress={toggleGfSafeOnly}
+                style={[styles.iconSwitchBtn, gfSafeOnly && styles.gfSwitchBtnActive]}
+                accessibilityLabel={gfSafeOnly ? 'Non-spicy filter on' : 'Toggle non-spicy filter'}
+              >
+                <Ionicons
+                  name={gfSafeOnly ? 'shield-checkmark' : 'flame-outline'}
+                  size={18}
+                  color={gfSafeOnly ? colors.gfSafe : colors.neonYellowSoft}
+                />
               </SpringButton>
             </View>
           </View>
 
-        {/* Minion Goggle-Styled Search Bar */}
-        <View style={styles.searchOuter}>
-          <View style={styles.searchStrap} />
+          {/* Dashboard Hero Card with Top-Left & Top-Right Peeking Minions */}
+          <View style={styles.sistersCardOuter}>
+            <CardBorderMinions pairIndex={0} sizeScale={0.94} />
+            <View style={styles.sistersCard}>
+              <ThreeSistersBanner />
+
+              <View style={styles.sistersFooter}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.sistersHeadline}>
+                    Can't decide where to eat in Iloilo?
+                  </Text>
+                  <Text style={styles.sistersSub}>
+                    Tap to pull tonight's Iloilo food date!
+                  </Text>
+                </View>
+                <SpringButton
+                  onPress={handleSurpriseDate}
+                  pullSide="right"
+                  style={styles.surpriseBtn}
+                >
+                  <Ionicons name="dice" size={16} color={colors.textOnYellow} />
+                  <Text style={styles.surpriseBtnText}>Pick Date!</Text>
+                </SpringButton>
+              </View>
+            </View>
+          </View>
+
+          {/* Clean Minimalist Search Pill */}
           <View style={styles.searchWrap}>
-            <Ionicons name="search" size={18} color={Colors.neonYellowSoft} />
+            <Ionicons name="search" size={17} color={colors.neonYellowSoft} />
             <TextInput
               value={homeQuery}
               onChangeText={setHomeQuery}
               placeholder="Search Iloilo resto, district (Jaro, Atria, Molo), or dish..."
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={styles.searchInput}
             />
             {homeQuery.length > 0 && (
               <SpringButton onPress={() => setHomeQuery('')}>
-                <Ionicons name="close-circle" size={18} color={Colors.textMuted} />
+                <Ionicons name="close-circle" size={18} color={colors.textMuted} />
               </SpringButton>
             )}
           </View>
-          <View style={styles.searchStrap} />
-        </View>
 
-        {/* Global Search Results OR 6 Category Grid */}
-        {homeQuery.trim().length > 0 ? (
-          <View style={styles.searchResultsWrap}>
-            <Text style={styles.sectionHeading}>
-              Found {globalSearchResults.length} Iloilo spots
-            </Text>
-            {globalSearchResults.length === 0 ? (
-              <Text style={styles.emptySearchText}>
-                No matching Iloilo spot found. Try "Batchoy", "Scallops", "Jaro", or "Ramen"!
+          {/* Global Search Results OR 6 Yellow-Minimalist Category Cards with Peeking Minions */}
+          {homeQuery.trim().length > 0 ? (
+            <View style={styles.searchResultsWrap}>
+              <Text style={styles.sectionHeading}>
+                Found {globalSearchResults.length} Iloilo spots
               </Text>
-            ) : (
-              globalSearchResults.map((resto, idx) => (
-                <StaggerItem key={resto.id} index={idx}>
-                  <SpringButton
-                    onPress={() => {
-                      onSelectCategory(resto.categoryId);
-                      openRestaurant(resto);
-                    }}
-                    style={styles.searchResultCard}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.searchResultName}>{resto.name}</Text>
-                      <Text style={styles.searchResultMeta}>
-                        {getCategoryMeta(resto.categoryId)?.title} • {resto.district}
-                      </Text>
-                    </View>
-                    <Ionicons
-                      name="chevron-forward"
-                      size={18}
-                      color={Colors.neonYellow}
-                    />
-                  </SpringButton>
-                </StaggerItem>
-              ))
-            )}
-          </View>
-        ) : (
-          <View>
-            <View style={styles.catGridHeader}>
-              <Text style={styles.sectionHeading}>Explore Iloilo Categories</Text>
-              <Text style={styles.catGridHint}>Tap to browse menus</Text>
-            </View>
-
-            <View style={styles.catGrid}>
-              {CATEGORIES.map((cat, idx) => {
-                const count = restaurants.filter((r) => r.categoryId === cat.id).length;
-                return (
-                  <StaggerItem key={cat.id} index={idx} style={styles.catGridCell}>
+              {globalSearchResults.length === 0 ? (
+                <Text style={styles.emptySearchText}>
+                  No matching Iloilo spot found. Try "Batchoy", "Scallops", "Jaro", or "Ramen"!
+                </Text>
+              ) : (
+                globalSearchResults.map((resto, idx) => (
+                  <StaggerItem key={resto.id} index={idx}>
                     <SpringButton
-                      onPress={() => onSelectCategory(cat.id)}
-                      pullSide={idx % 2 === 0 ? 'left' : 'right'}
-                      style={styles.catCard}
+                      onPress={() => {
+                        onSelectCategory(resto.categoryId);
+                        openRestaurant(resto);
+                      }}
+                      style={styles.searchResultCard}
                     >
-                      {/* Metallic Minion Goggle Top Strip */}
-                      <View style={styles.catCardTop}>
-                        <View style={styles.goggleIconWrap}>
-                          <View style={styles.goggleIconStrap} />
-                          <View style={styles.catIconCircle}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.searchResultName}>{resto.name}</Text>
+                        <Text style={styles.searchResultMeta}>
+                          {getCategoryMeta(resto.categoryId)?.title} • {resto.district}
+                        </Text>
+                      </View>
+                      <Ionicons
+                        name="chevron-forward"
+                        size={18}
+                        color={colors.neonYellowSoft}
+                      />
+                    </SpringButton>
+                  </StaggerItem>
+                ))
+              )}
+            </View>
+          ) : (
+            <View>
+              <View style={styles.catGridHeader}>
+                <Text style={styles.sectionHeading}>Explore Iloilo Categories</Text>
+                <Text style={styles.catGridHint}>Tap to browse</Text>
+              </View>
+
+              <View style={styles.catGrid}>
+                {CATEGORIES.map((cat, idx) => {
+                  const count = restaurants.filter((r) => r.categoryId === cat.id).length;
+                  return (
+                    <StaggerItem key={cat.id} index={idx} style={styles.catGridCell}>
+                      <SpringButton
+                        onPress={() => onSelectCategory(cat.id)}
+                        pullSide={idx % 2 === 0 ? 'left' : 'right'}
+                        style={styles.catCard}
+                      >
+                        {/* Real 3D Minions peeking right over the TOP-LEFT & TOP-RIGHT border! */}
+                        <CardBorderMinions pairIndex={idx} sizeScale={0.84} />
+
+                        <View style={styles.catCardTop}>
+                          <View style={styles.catIconSquare}>
                             <Ionicons
                               name={cat.icon as keyof typeof Ionicons.glyphMap}
-                              size={20}
-                              color={Colors.textPrimary}
+                              size={19}
+                              color={colors.textOnYellow}
                             />
                           </View>
-                          <View style={styles.goggleIconStrap} />
+                          <SisterAvatar sister={cat.sister} size={30} />
                         </View>
-                        <SisterAvatar sister={cat.sister} size={32} />
-                      </View>
 
-                      <Text style={styles.catCardTitle}>{cat.title}</Text>
-                      <Text style={styles.catCardSub} numberOfLines={2}>
-                        {cat.subtitle}
-                      </Text>
+                        <View style={styles.catCardMiddle}>
+                          <Text style={styles.catCardTitle} numberOfLines={2}>
+                            {cat.title}
+                          </Text>
+                          <Text style={styles.catCardSub} numberOfLines={2}>
+                            {cat.subtitle}
+                          </Text>
+                        </View>
 
-                      <View style={styles.catCardFooter}>
-                        <View>
+                        <View style={styles.catCardFooter}>
                           <Text style={styles.catCardCount}>{count} spots</Text>
                           <View style={styles.catArrowCircle}>
                             <Ionicons
                               name="arrow-forward"
                               size={12}
-                              color={Colors.textOnYellow}
+                              color={colors.textOnYellow}
                             />
                           </View>
                         </View>
-                        {/* Whole, uncropped Real 3D Minion inside each category card */}
-                        <CategoryMinion categoryId={cat.id} />
-                      </View>
-                    </SpringButton>
-                  </StaggerItem>
-                );
-              })}
+                      </SpringButton>
+                    </StaggerItem>
+                  );
+                })}
+              </View>
             </View>
-          </View>
-        )}
+          )}
         </View>
       </ScrollView>
 
@@ -862,914 +897,893 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  homeScroll: {
-    flex: 1,
-    backgroundColor: Colors.bg,
-  },
-  homeScrollContent: {
-    position: 'relative',
-    paddingBottom: 110,
-  },
-  exploreTopWash: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 310,
-  },
-  homeContent: {
-    width: '100%',
-    maxWidth: 720,
-    alignSelf: 'center',
-    paddingHorizontal: 18,
-    paddingTop: 12,
-    gap: 16,
-  },
-  brandHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  brandLeftRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  brandTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  brandTitle: {
-    fontSize: 27,
-    fontWeight: '900',
-    color: Colors.textPrimary,
-    letterSpacing: -0.5,
-  },
-  iloiloPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: Colors.neonYellow,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  iloiloPillText: {
-    color: Colors.textOnYellow,
-    fontSize: 10,
-    fontWeight: '900',
-    letterSpacing: 0.4,
-  },
-  brandSubtitle: {
-    color: Colors.textSecondary,
-    fontSize: 12.5,
-    marginTop: 2,
-  },
-  gfSwitchBtn: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.bgCard,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-  },
-  gfSwitchBtnActive: {
-    backgroundColor: Colors.gfSafeBg,
-    borderColor: Colors.gfSafeBorder,
-  },
-  sistersCard: {
-    borderRadius: 26,
-    backgroundColor: Colors.bgCard,
-    borderWidth: 1.8,
-    borderColor: Colors.neonYellowBorder,
-    overflow: 'hidden',
-    ...Shadows.neonSoft,
-  },
-  heroSceneGradient: {
-    paddingHorizontal: 10,
-    paddingTop: 8,
-    paddingBottom: 4,
-  },
-  sistersBadgeRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 2,
-  },
-  sistersPill: {
-    color: Colors.neonYellowSoft,
-    fontSize: 10.5,
-    fontWeight: '800',
-    letterSpacing: 1.1,
-  },
-  sistersFluffy: {
-    color: Colors.edithStripe,
-    fontSize: 11.5,
-    fontWeight: '700',
-    fontStyle: 'italic',
-  },
-  sistersFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 15,
-    paddingVertical: 13,
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(224, 178, 12, 0.22)',
-  },
-  sistersHeadline: {
-    color: Colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  sistersSub: {
-    color: Colors.textSecondary,
-    fontSize: 11.5,
-    marginTop: 2,
-  },
-  surpriseBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.neonYellow,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 14,
-  },
-  surpriseBtnText: {
-    color: Colors.textOnYellow,
-    fontSize: 12.5,
-    fontWeight: '900',
-  },
-  searchOuter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  searchStrap: {
-    width: 8,
-    height: 16,
-    backgroundColor: '#2B2820',
-    borderRadius: 3,
-  },
-  searchWrap: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: Colors.bgCard,
-    borderRadius: 22,
-    borderWidth: 2.6,
-    borderColor: '#AEB6C4',
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-  },
-  searchInput: {
-    flex: 1,
-    color: Colors.textPrimary,
-    fontSize: 14,
-    padding: 0,
-  },
-  catGridHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    marginBottom: 12,
-  },
-  sectionHeading: {
-    color: Colors.textPrimary,
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  catGridHint: {
-    color: Colors.neonYellowSoft,
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  catGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    alignItems: 'stretch',
-    rowGap: 12,
-  },
-  catGridCell: {
-    width: '48.2%',
-  },
-  catCard: {
-    flex: 1,
-    backgroundColor: Colors.bgCard,
-    borderRadius: 22,
-    paddingHorizontal: 13,
-    paddingTop: 13,
-    paddingBottom: 10,
-    borderWidth: 1.6,
-    borderColor: Colors.neonYellowBorder,
-    minHeight: 196,
-    justifyContent: 'space-between',
-    ...Shadows.card,
-  },
-  catCardTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  goggleIconWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  goggleIconStrap: {
-    width: 5,
-    height: 9,
-    backgroundColor: '#2B2820',
-    borderRadius: 2,
-  },
-  catIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.denimSoft,
-    borderWidth: 3,
-    borderColor: '#AEB6C4',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  catCardTitle: {
-    color: Colors.textPrimary,
-    fontSize: 15.5,
-    fontWeight: '900',
-    marginBottom: 3,
-  },
-  catCardSub: {
-    color: Colors.textSecondary,
-    fontSize: 11.2,
-    lineHeight: 15.5,
-  },
-  catCardFooter: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    marginTop: 6,
-  },
-  catCardCount: {
-    color: Colors.neonYellowSoft,
-    fontSize: 12,
-    fontWeight: '800',
-    marginBottom: 6,
-  },
-  catArrowCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: Colors.neonYellow,
-    borderWidth: 1.2,
-    borderColor: '#2B2820',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  searchResultsWrap: {
-    gap: 10,
-  },
-  emptySearchText: {
-    color: Colors.textMuted,
-    fontSize: 13.5,
-    textAlign: 'center',
-    paddingVertical: 20,
-  },
-  searchResultCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.bgCard,
-    padding: 14,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-  },
-  searchResultName: {
-    color: Colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  searchResultMeta: {
-    color: Colors.neonYellowSoft,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  // Category List View
-  catHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  catHeaderRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  addMiniBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.neonYellow,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 999,
-  },
-  addMiniBtnText: {
-    color: Colors.textOnYellow,
-    fontSize: 11.5,
-    fontWeight: '900',
-  },
-  backBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.bgCard,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.neonYellowBorder,
-  },
-  backBtnText: {
-    color: Colors.textPrimary,
-    fontSize: 13.5,
-    fontWeight: '800',
-  },
-  countPill: {
-    backgroundColor: Colors.neonYellowDim,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: Colors.neonYellowBorder,
-  },
-  countPillText: {
-    color: Colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  catListContent: {
-    paddingHorizontal: 18,
-    paddingBottom: 110,
-    gap: 14,
-  },
-  catBanner: {
-    flexDirection: 'column',
-    gap: 12,
-    padding: 15,
-    borderRadius: 22,
-    borderWidth: 1.4,
-    borderColor: Colors.neonYellowBorder,
-    ...Shadows.card,
-  },
-  catBannerTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  catBannerRollRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingTop: 11,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(196, 152, 0, 0.24)',
-  },
-  catRollHeadline: {
-    color: Colors.textPrimary,
-    fontSize: 13.5,
-    fontWeight: '800',
-  },
-  catRollSub: {
-    color: Colors.textSecondary,
-    fontSize: 11.5,
-    marginTop: 1,
-  },
-  catRollBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.neonYellow,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 14,
-    borderWidth: 1.2,
-    borderColor: 'rgba(154, 116, 0, 0.35)',
-    ...Shadows.card,
-  },
-  catRollBtnText: {
-    color: Colors.textOnYellow,
-    fontSize: 12.5,
-    fontWeight: '900',
-  },
-  catBannerTitle: {
-    color: Colors.textPrimary,
-    fontSize: 22,
-    fontWeight: '900',
-  },
-  catBannerQuote: {
-    color: Colors.edithStripe,
-    fontSize: 12.5,
-    fontWeight: '700',
-    marginTop: 2,
-  },
-  catBannerSub: {
-    color: Colors.textSecondary,
-    fontSize: 12,
-    marginTop: 3,
-  },
-  restoList: {
-    gap: 12,
-  },
-  restoCard: {
-    backgroundColor: Colors.bgCard,
-    borderRadius: 20,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    ...Shadows.card,
-  },
-  restoCardHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-  },
-  restoCardTopMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 4,
-  },
-  restoCardDistrict: {
-    color: Colors.neonYellowSoft,
-    fontSize: 11.5,
-    fontWeight: '800',
-    letterSpacing: 0.3,
-  },
-  restoCardTier: {
-    color: Colors.textMuted,
-    fontSize: 11.5,
-    fontWeight: '700',
-  },
-  restoCardName: {
-    color: Colors.textPrimary,
-    fontSize: 17.5,
-    fontWeight: '800',
-  },
-  restoCardTagline: {
-    color: Colors.textSecondary,
-    fontSize: 12.5,
-    lineHeight: 18,
-    marginTop: 6,
-  },
-  restoCardDivider: {
-    height: 1,
-    backgroundColor: Colors.border,
-    marginVertical: 11,
-  },
-  restoCardBottom: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  restoThumb: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.neonYellowBorder,
-    backgroundColor: Colors.bgElevated,
-  },
-  bestPreviewLabel: {
-    color: Colors.neonYellowSoft,
-    fontSize: 9.5,
-    fontWeight: '900',
-    letterSpacing: 0.7,
-  },
-  bestPreviewName: {
-    color: Colors.textPrimary,
-    fontSize: 12.5,
-    fontWeight: '600',
-    marginTop: 1,
-  },
-  cardAlertsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  bestBadgesRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 4,
-    flex: 1,
-  },
-  spicyCountBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.spicyBg,
-    borderColor: Colors.spicyBorder,
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  spicyCountText: {
-    color: Colors.spicy,
-    fontSize: 11,
-    fontWeight: '800',
-  },
-  shrimpCountBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFF0E6',
-    borderColor: 'rgba(234, 88, 12, 0.38)',
-    borderWidth: 1,
-    paddingHorizontal: 7,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  shrimpCountText: {
-    color: '#C2410C',
-    fontSize: 11,
-    fontWeight: '800',
-  },
-  // Restaurant Detail View
-  detailTopBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  detailTopActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  logAteBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.neonYellow,
-    paddingHorizontal: 13,
-    paddingVertical: 9,
-    borderRadius: 14,
-  },
-  logAteBtnText: {
-    color: Colors.textOnYellow,
-    fontSize: 12.5,
-    fontWeight: '900',
-  },
-  detailContent: {
-    paddingHorizontal: 18,
-    paddingBottom: 115,
-    gap: 20,
-  },
-  restoHeroCard: {
-    borderRadius: 24,
-    padding: 18,
-    borderWidth: 1.3,
-    borderColor: Colors.neonYellowBorder,
-    gap: 10,
-    ...Shadows.neonSoft,
-  },
-  restoHeroTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  districtTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: Colors.neonYellowDim,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: Colors.neonYellowBorder,
-  },
-  districtTagText: {
-    color: Colors.textPrimary,
-    fontSize: 11.5,
-    fontWeight: '800',
-  },
-  priceTierBadge: {
-    color: Colors.neonYellowSoft,
-    fontSize: 14,
-    fontWeight: '900',
-  },
-  restoHeroTitle: {
-    color: Colors.textPrimary,
-    fontSize: 24,
-    fontWeight: '900',
-    letterSpacing: -0.3,
-  },
-  restoHeroTagline: {
-    color: Colors.textSecondary,
-    fontSize: 13.5,
-    lineHeight: 19,
-  },
-  metaList: {
-    gap: 6,
-    marginTop: 2,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-  },
-  metaText: {
-    color: Colors.textMuted,
-    fontSize: 12.5,
-    flex: 1,
-  },
-  gfTipBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: Colors.gfSafeBg,
-    borderColor: Colors.gfSafeBorder,
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: 12,
-    marginTop: 4,
-  },
-  gfTipHeading: {
-    color: Colors.gfSafe,
-    fontSize: 11.5,
-    fontWeight: '800',
-    marginBottom: 2,
-  },
-  gfTipText: {
-    color: Colors.textPrimary,
-    fontSize: 12.5,
-    lineHeight: 17,
-  },
-  sectionBlock: {
-    gap: 12,
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  sectionTitle: {
-    color: Colors.textPrimary,
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  bestSellerScroll: {
-    gap: 12,
-    paddingRight: 10,
-  },
-  bestSellerCard: {
-    width: 232,
-    backgroundColor: Colors.bgCard,
-    borderRadius: 20,
-    overflow: 'hidden',
-    borderWidth: 1.4,
-    borderColor: Colors.neonYellowBorder,
-    ...Shadows.card,
-  },
-  bestSellerImgWrap: {
-    width: '100%',
-    height: 128,
-    position: 'relative',
-    backgroundColor: Colors.bgElevated,
-  },
-  bestSellerImg: {
-    width: '100%',
-    height: '100%',
-  },
-  bestSellerImgOverlay: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    right: 8,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  bestSellerPriceChip: {
-    backgroundColor: 'rgba(18, 18, 23, 0.85)',
-    borderColor: Colors.neonYellowBorder,
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  bestSellerBody: {
-    padding: 14,
-    flex: 1,
-  },
-  bestSellerTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  bestSellerBottom: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 'auto',
-    paddingTop: 10,
-  },
-  bestPhotoBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 10,
-    backgroundColor: Colors.neonYellowDim,
-    borderWidth: 1,
-    borderColor: Colors.neonYellowBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dishActionRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 4,
-  },
-  dishMiniBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: Colors.bgElevated,
-    borderColor: Colors.borderLight,
-    borderWidth: 1,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 10,
-  },
-  dishMiniBtnText: {
-    color: Colors.neonYellowSoft,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  dishMiniBtnMuted: {
-    color: Colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  bestSellerCrown: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.neonYellow,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  bestSellerCrownText: {
-    color: Colors.textOnYellow,
-    fontSize: 9.5,
-    fontWeight: '900',
-    letterSpacing: 0.4,
-  },
-  bestSellerPrice: {
-    color: Colors.neonYellowSoft,
-    fontSize: 13.5,
-    fontWeight: '900',
-  },
-  bestSellerName: {
-    color: Colors.textPrimary,
-    fontSize: 14.5,
-    fontWeight: '800',
-    marginBottom: 4,
-  },
-  bestSellerDesc: {
-    color: Colors.textSecondary,
-    fontSize: 12,
-    lineHeight: 16.5,
-  },
-  filterPillsRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  filterPill: {
-    paddingHorizontal: 13,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: Colors.bgCard,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-  },
-  filterPillActive: {
-    backgroundColor: Colors.neonYellow,
-    borderColor: Colors.neonYellow,
-  },
-  filterPillText: {
-    color: Colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  filterPillTextActive: {
-    color: Colors.textOnYellow,
-    fontWeight: '900',
-  },
-  menuList: {
-    gap: 11,
-  },
-  menuCard: {
-    backgroundColor: Colors.bgCard,
-    borderRadius: 18,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-  },
-  menuCardRow: {
-    flexDirection: 'row',
-    gap: 12,
-    alignItems: 'flex-start',
-  },
-  menuPhoto: {
-    width: 86,
-    height: 86,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.neonYellowBorder,
-    backgroundColor: Colors.bgElevated,
-  },
-  menuCardBestSeller: {
-    borderColor: Colors.neonYellowBorder,
-  },
-  menuCardSpicyTint: {
-    borderColor: Colors.spicyBorder,
-  },
-  menuTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-  },
-  menuTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  menuName: {
-    color: Colors.textPrimary,
-    fontSize: 15.5,
-    fontWeight: '800',
-  },
-  bestSellerMiniTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: Colors.neonYellow,
-    alignSelf: 'flex-start',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 999,
-    marginTop: 5,
-  },
-  bestSellerMiniTagText: {
-    color: Colors.textOnYellow,
-    fontSize: 9.5,
-    fontWeight: '900',
-  },
-  pricePill: {
-    backgroundColor: Colors.neonYellowDim,
-    borderColor: Colors.neonYellowBorder,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
-  },
-  priceText: {
-    color: Colors.textPrimary,
-    fontSize: 13.5,
-    fontWeight: '900',
-  },
-  menuDesc: {
-    color: Colors.textSecondary,
-    fontSize: 13,
-    lineHeight: 18.5,
-  },
-  menuFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 2,
-  },
-  spiceNoteText: {
-    color: Colors.textMuted,
-    fontSize: 11.5,
-    fontStyle: 'italic',
-    flexShrink: 1,
-  },
-});
+const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof getShadows>) =>
+  StyleSheet.create({
+    pageBg: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    homeScroll: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    homeScrollContent: {
+      position: 'relative',
+      paddingBottom: 112,
+    },
+    exploreTopWash: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      height: 290,
+    },
+    homeContent: {
+      width: '100%',
+      maxWidth: 720,
+      alignSelf: 'center',
+      paddingHorizontal: 18,
+      paddingTop: 12,
+      gap: 16,
+    },
+    brandHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    brandLeftRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+    },
+    brandTitleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 7,
+    },
+    brandTitle: {
+      fontSize: 26,
+      fontWeight: '900',
+      color: colors.textPrimary,
+      letterSpacing: -0.5,
+    },
+    iloiloPill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 3,
+      backgroundColor: colors.neonYellow,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 999,
+    },
+    iloiloPillText: {
+      color: colors.textOnYellow,
+      fontSize: 9.5,
+      fontWeight: '900',
+      letterSpacing: 0.4,
+    },
+    brandSubtitle: {
+      color: colors.textSecondary,
+      fontSize: 12,
+      marginTop: 1,
+    },
+    headerActionsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    iconSwitchBtn: {
+      width: 38,
+      height: 38,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.bgCard,
+      borderRadius: 13,
+      borderWidth: 1.2,
+      borderColor: colors.neonYellowBorder,
+      ...shadows.card,
+    },
+    darkBtnActive: {
+      backgroundColor: colors.bgElevated,
+      borderColor: colors.neonYellow,
+    },
+    gfSwitchBtnActive: {
+      backgroundColor: colors.gfSafeBg,
+      borderColor: colors.gfSafeBorder,
+    },
+    sistersCardOuter: {
+      position: 'relative',
+      marginTop: 16,
+      overflow: 'visible',
+    },
+    sistersCard: {
+      borderRadius: 24,
+      backgroundColor: colors.bgCard,
+      borderWidth: 1.4,
+      borderColor: colors.neonYellowBorder,
+      overflow: 'hidden',
+      ...shadows.neonSoft,
+    },
+    sistersFooter: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingHorizontal: 15,
+      paddingVertical: 13,
+      backgroundColor: colors.bgCard,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    sistersHeadline: {
+      color: colors.textPrimary,
+      fontSize: 14,
+      fontWeight: '800',
+    },
+    sistersSub: {
+      color: colors.textSecondary,
+      fontSize: 11.5,
+      marginTop: 2,
+    },
+    surpriseBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.neonYellow,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      borderRadius: 14,
+    },
+    surpriseBtnText: {
+      color: colors.textOnYellow,
+      fontSize: 12.5,
+      fontWeight: '900',
+    },
+    searchWrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      backgroundColor: colors.bgCard,
+      borderRadius: 16,
+      borderWidth: 1.4,
+      borderColor: colors.neonYellowBorder,
+      paddingHorizontal: 14,
+      paddingVertical: 11,
+      ...shadows.card,
+    },
+    searchInput: {
+      flex: 1,
+      color: colors.textPrimary,
+      fontSize: 14,
+      padding: 0,
+    },
+    catGridHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'baseline',
+      marginBottom: 18,
+    },
+    sectionHeading: {
+      color: colors.textPrimary,
+      fontSize: 17.5,
+      fontWeight: '800',
+      letterSpacing: -0.2,
+    },
+    catGridHint: {
+      color: colors.neonYellowSoft,
+      fontSize: 12,
+      fontWeight: '700',
+    },
+    catGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'space-between',
+      alignItems: 'stretch',
+      rowGap: 26,
+    },
+    catGridCell: {
+      width: '48.2%',
+    },
+    catCard: {
+      flex: 1,
+      position: 'relative',
+      backgroundColor: colors.bgCard,
+      borderRadius: 20,
+      paddingHorizontal: 14,
+      paddingTop: 22,
+      paddingBottom: 14,
+      borderWidth: 1.4,
+      borderColor: colors.neonYellowBorder,
+      minHeight: 168,
+      justifyContent: 'space-between',
+      overflow: 'visible',
+      ...shadows.card,
+    },
+    catCardTop: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 10,
+    },
+    catIconSquare: {
+      width: 36,
+      height: 36,
+      borderRadius: 12,
+      backgroundColor: colors.neonYellow,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    catCardMiddle: {
+      gap: 3,
+      marginBottom: 12,
+    },
+    catCardTitle: {
+      color: colors.textPrimary,
+      fontSize: 15.5,
+      fontWeight: '900',
+      letterSpacing: -0.2,
+    },
+    catCardSub: {
+      color: colors.textSecondary,
+      fontSize: 11.5,
+      lineHeight: 16,
+    },
+    catCardFooter: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingTop: 8,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    catCardCount: {
+      color: colors.neonYellowSoft,
+      fontSize: 12,
+      fontWeight: '800',
+    },
+    catArrowCircle: {
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      backgroundColor: colors.neonYellow,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    searchResultsWrap: {
+      gap: 10,
+    },
+    emptySearchText: {
+      color: colors.textMuted,
+      fontSize: 13.5,
+      textAlign: 'center',
+      paddingVertical: 20,
+    },
+    searchResultCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.bgCard,
+      padding: 14,
+      borderRadius: 16,
+      borderWidth: 1.2,
+      borderColor: colors.neonYellowBorder,
+    },
+    searchResultName: {
+      color: colors.textPrimary,
+      fontSize: 15,
+      fontWeight: '800',
+    },
+    searchResultMeta: {
+      color: colors.neonYellowSoft,
+      fontSize: 12,
+      marginTop: 2,
+    },
+    // Category List View
+    catHeader: {
+      width: '100%',
+      maxWidth: 720,
+      alignSelf: 'center',
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 18,
+      paddingVertical: 10,
+    },
+    catHeaderRight: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    addMiniBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.neonYellow,
+      paddingHorizontal: 11,
+      paddingVertical: 6,
+      borderRadius: 999,
+    },
+    addMiniBtnText: {
+      color: colors.textOnYellow,
+      fontSize: 11.5,
+      fontWeight: '900',
+    },
+    backBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.bgCard,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 13,
+      borderWidth: 1.2,
+      borderColor: colors.neonYellowBorder,
+    },
+    backBtnText: {
+      color: colors.textPrimary,
+      fontSize: 13.5,
+      fontWeight: '800',
+    },
+    countPill: {
+      backgroundColor: colors.neonYellowDim,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: colors.neonYellowBorder,
+    },
+    countPillText: {
+      color: colors.textPrimary,
+      fontSize: 12,
+      fontWeight: '800',
+    },
+    catListContent: {
+      width: '100%',
+      maxWidth: 720,
+      alignSelf: 'center',
+      paddingHorizontal: 18,
+      paddingBottom: 112,
+      gap: 14,
+    },
+    catBannerOuter: {
+      position: 'relative',
+      marginTop: 18,
+      overflow: 'visible',
+    },
+    catBanner: {
+      flexDirection: 'column',
+      gap: 12,
+      padding: 16,
+      paddingTop: 20,
+      borderRadius: 22,
+      borderWidth: 1.4,
+      borderColor: colors.neonYellowBorder,
+      ...shadows.card,
+    },
+    catBannerTopRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+    },
+    catBannerIconBox: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      backgroundColor: colors.neonYellow,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    catBannerRollRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingTop: 11,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    catRollHeadline: {
+      color: colors.textPrimary,
+      fontSize: 13.5,
+      fontWeight: '800',
+    },
+    catRollSub: {
+      color: colors.textSecondary,
+      fontSize: 11.5,
+      marginTop: 1,
+    },
+    catRollBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.neonYellow,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      borderRadius: 14,
+      ...shadows.card,
+    },
+    catRollBtnText: {
+      color: colors.textOnYellow,
+      fontSize: 12.5,
+      fontWeight: '900',
+    },
+    catBannerTitle: {
+      color: colors.textPrimary,
+      fontSize: 21,
+      fontWeight: '900',
+      letterSpacing: -0.3,
+    },
+    catBannerSub: {
+      color: colors.textSecondary,
+      fontSize: 12,
+      marginTop: 2,
+      lineHeight: 16,
+    },
+    restoList: {
+      gap: 24,
+      marginTop: 12,
+    },
+    restoCard: {
+      position: 'relative',
+      backgroundColor: colors.bgCard,
+      borderRadius: 20,
+      padding: 15,
+      paddingTop: 20,
+      borderWidth: 1.4,
+      borderColor: colors.neonYellowBorder,
+      gap: 8,
+      overflow: 'visible',
+      ...shadows.card,
+    },
+    restoCardHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+    },
+    restoCardTopMeta: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginBottom: 2,
+    },
+    restoCardDistrict: {
+      color: colors.neonYellowSoft,
+      fontSize: 11.5,
+      fontWeight: '800',
+    },
+    restoCardTier: {
+      color: colors.textMuted,
+      fontSize: 11.5,
+      fontWeight: '700',
+    },
+    restoCardName: {
+      color: colors.textPrimary,
+      fontSize: 17.5,
+      fontWeight: '900',
+      letterSpacing: -0.2,
+    },
+    restoCardTagline: {
+      color: colors.textSecondary,
+      fontSize: 12.5,
+      lineHeight: 17.5,
+    },
+    restoCardDivider: {
+      height: 1,
+      backgroundColor: colors.border,
+      marginVertical: 2,
+    },
+    restoCardBottom: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 8,
+    },
+    bestPreviewLabel: {
+      color: colors.neonYellowSoft,
+      fontSize: 9.5,
+      fontWeight: '900',
+      letterSpacing: 0.7,
+    },
+    bestPreviewName: {
+      color: colors.textPrimary,
+      fontSize: 12.5,
+      fontWeight: '600',
+      marginTop: 1,
+    },
+    cardAlertsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+    },
+    bestBadgesRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: 4,
+      flex: 1,
+    },
+    spicyCountBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.spicyBg,
+      borderColor: colors.spicyBorder,
+      borderWidth: 1,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 999,
+    },
+    spicyCountText: {
+      color: colors.spicy,
+      fontSize: 11,
+      fontWeight: '800',
+    },
+    shrimpCountBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.shrimpBg,
+      borderColor: colors.shrimpBorder,
+      borderWidth: 1,
+      paddingHorizontal: 7,
+      paddingVertical: 4,
+      borderRadius: 999,
+    },
+    shrimpCountText: {
+      color: colors.shrimp,
+      fontSize: 11,
+      fontWeight: '800',
+    },
+    // Restaurant Detail View
+    detailTopBar: {
+      width: '100%',
+      maxWidth: 720,
+      alignSelf: 'center',
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 18,
+      paddingVertical: 10,
+    },
+    detailTopActions: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+    },
+    logAteBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.neonYellow,
+      paddingHorizontal: 13,
+      paddingVertical: 9,
+      borderRadius: 13,
+    },
+    logAteBtnText: {
+      color: colors.textOnYellow,
+      fontSize: 12.5,
+      fontWeight: '900',
+    },
+    detailContent: {
+      width: '100%',
+      maxWidth: 720,
+      alignSelf: 'center',
+      paddingHorizontal: 18,
+      paddingBottom: 115,
+      gap: 20,
+    },
+    restoHeroOuter: {
+      position: 'relative',
+      marginTop: 18,
+      overflow: 'visible',
+    },
+    restoHeroCard: {
+      borderRadius: 22,
+      padding: 18,
+      paddingTop: 22,
+      borderWidth: 1.4,
+      borderColor: colors.neonYellowBorder,
+      gap: 10,
+      ...shadows.neonSoft,
+    },
+    restoHeroTop: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    districtTag: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      backgroundColor: colors.neonYellowDim,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: colors.neonYellowBorder,
+    },
+    districtTagText: {
+      color: colors.textPrimary,
+      fontSize: 11.5,
+      fontWeight: '800',
+    },
+    priceTierBadge: {
+      color: colors.neonYellowSoft,
+      fontSize: 14,
+      fontWeight: '900',
+    },
+    restoHeroTitle: {
+      color: colors.textPrimary,
+      fontSize: 23,
+      fontWeight: '900',
+      letterSpacing: -0.3,
+    },
+    restoHeroTagline: {
+      color: colors.textSecondary,
+      fontSize: 13.5,
+      lineHeight: 19,
+    },
+    metaList: {
+      gap: 6,
+      marginTop: 2,
+    },
+    metaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 7,
+    },
+    metaText: {
+      color: colors.textMuted,
+      fontSize: 12.5,
+      flex: 1,
+    },
+    gfTipBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.bgCard,
+      borderColor: colors.neonYellowBorder,
+      borderWidth: 1,
+      borderRadius: 16,
+      padding: 12,
+      marginTop: 4,
+    },
+    gfTipHeading: {
+      color: colors.neonYellowSoft,
+      fontSize: 11.5,
+      fontWeight: '800',
+      marginBottom: 2,
+    },
+    gfTipText: {
+      color: colors.textPrimary,
+      fontSize: 12.5,
+      lineHeight: 17,
+    },
+    sectionBlock: {
+      gap: 12,
+    },
+    sectionHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    sectionTitle: {
+      color: colors.textPrimary,
+      fontSize: 17.5,
+      fontWeight: '800',
+    },
+    bestSellerScroll: {
+      gap: 12,
+      paddingRight: 10,
+    },
+    bestSellerCard: {
+      width: 230,
+      backgroundColor: colors.bgCard,
+      borderRadius: 18,
+      overflow: 'hidden',
+      borderWidth: 1.3,
+      borderColor: colors.neonYellowBorder,
+      ...shadows.card,
+    },
+    bestSellerImgWrap: {
+      width: '100%',
+      height: 124,
+      backgroundColor: colors.bgElevated,
+    },
+    bestSellerImg: {
+      width: '100%',
+      height: '100%',
+    },
+    bestSellerBody: {
+      padding: 14,
+      flex: 1,
+    },
+    bestSellerTop: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 8,
+    },
+    bestSellerBottom: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: 'auto',
+      paddingTop: 10,
+    },
+    bestPhotoBtn: {
+      width: 28,
+      height: 28,
+      borderRadius: 10,
+      backgroundColor: colors.neonYellowDim,
+      borderWidth: 1,
+      borderColor: colors.neonYellowBorder,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dishActionRow: {
+      flexDirection: 'row',
+      gap: 8,
+      marginTop: 4,
+    },
+    dishMiniBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      backgroundColor: colors.bgElevated,
+      borderColor: colors.borderLight,
+      borderWidth: 1,
+      paddingHorizontal: 9,
+      paddingVertical: 5,
+      borderRadius: 10,
+    },
+    dishMiniBtnText: {
+      color: colors.neonYellowSoft,
+      fontSize: 11,
+      fontWeight: '700',
+    },
+    dishMiniBtnMuted: {
+      color: colors.textSecondary,
+      fontSize: 11,
+      fontWeight: '700',
+    },
+    bestSellerCrown: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.neonYellow,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 999,
+    },
+    bestSellerCrownText: {
+      color: colors.textOnYellow,
+      fontSize: 9.5,
+      fontWeight: '900',
+      letterSpacing: 0.4,
+    },
+    bestSellerPrice: {
+      color: colors.neonYellowSoft,
+      fontSize: 13.5,
+      fontWeight: '900',
+    },
+    bestSellerName: {
+      color: colors.textPrimary,
+      fontSize: 14.5,
+      fontWeight: '800',
+      marginBottom: 4,
+    },
+    bestSellerDesc: {
+      color: colors.textSecondary,
+      fontSize: 12,
+      lineHeight: 16.5,
+    },
+    filterPillsRow: {
+      flexDirection: 'row',
+      gap: 8,
+      paddingRight: 8,
+    },
+    filterPill: {
+      paddingHorizontal: 13,
+      paddingVertical: 8,
+      borderRadius: 999,
+      backgroundColor: colors.bgCard,
+      borderWidth: 1.2,
+      borderColor: colors.borderLight,
+    },
+    filterPillActive: {
+      backgroundColor: colors.neonYellow,
+      borderColor: colors.neonYellow,
+    },
+    filterPillText: {
+      color: colors.textSecondary,
+      fontSize: 12,
+      fontWeight: '700',
+    },
+    filterPillTextActive: {
+      color: colors.textOnYellow,
+      fontWeight: '900',
+    },
+    menuList: {
+      gap: 11,
+    },
+    menuCard: {
+      backgroundColor: colors.bgCard,
+      borderRadius: 18,
+      padding: 13,
+      borderWidth: 1.2,
+      borderColor: colors.borderLight,
+    },
+    menuCardRow: {
+      flexDirection: 'row',
+      gap: 12,
+      alignItems: 'flex-start',
+    },
+    menuPhoto: {
+      width: 84,
+      height: 84,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.neonYellowBorder,
+      backgroundColor: colors.bgElevated,
+    },
+    menuCardBestSeller: {
+      borderColor: colors.neonYellowBorder,
+    },
+    menuCardSpicyTint: {
+      borderColor: colors.spicyBorder,
+    },
+    menuTopRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+    },
+    menuName: {
+      color: colors.textPrimary,
+      fontSize: 15.5,
+      fontWeight: '800',
+    },
+    bestSellerMiniTag: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 3,
+      backgroundColor: colors.neonYellow,
+      alignSelf: 'flex-start',
+      paddingHorizontal: 7,
+      paddingVertical: 2,
+      borderRadius: 999,
+      marginTop: 5,
+    },
+    bestSellerMiniTagText: {
+      color: colors.textOnYellow,
+      fontSize: 9.5,
+      fontWeight: '900',
+    },
+    pricePill: {
+      backgroundColor: colors.neonYellowDim,
+      borderColor: colors.neonYellowBorder,
+      borderWidth: 1,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 12,
+    },
+    priceText: {
+      color: colors.textPrimary,
+      fontSize: 13.5,
+      fontWeight: '900',
+    },
+    menuDesc: {
+      color: colors.textSecondary,
+      fontSize: 13,
+      lineHeight: 18.5,
+    },
+    menuFooter: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: 6,
+      marginTop: 2,
+    },
+    spiceNoteText: {
+      color: colors.textMuted,
+      fontSize: 11.5,
+      fontStyle: 'italic',
+      flexShrink: 1,
+    },
+  });

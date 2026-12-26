@@ -9,6 +9,7 @@ const WEB_KEYS = {
   ATE_MEMS: '@foodies_sql_web_ate_v1',
   DISH_PHOTOS: '@foodies_sql_web_photos_v1',
   GF_SAFE: '@foodies_sql_web_gfsafe_v1',
+  DARK_MODE: '@foodies_sql_web_darkmode_v1',
 };
 
 export interface HydratedDbState {
@@ -17,6 +18,7 @@ export interface HydratedDbState {
   ateMemories: AteMemory[];
   customDishPhotos: Record<string, string>;
   gfSafeOnly: boolean;
+  darkMode: boolean;
 }
 
 async function readJson<T>(key: string, fallback: T): Promise<T> {
@@ -37,7 +39,7 @@ export async function initDatabase(): Promise<HydratedDbState> {
 }
 
 export async function loadAllState(): Promise<HydratedDbState> {
-  const [customRestos, customItemsMap, favoriteRestaurantIds, ateMemories, customDishPhotos, gfSafeOnly] =
+  const [customRestos, customItemsMap, favoriteRestaurantIds, ateMemories, customDishPhotos, gfSafeOnly, darkMode] =
     await Promise.all([
       readJson<Restaurant[]>(WEB_KEYS.CUSTOM_RESTOS, []),
       readJson<Record<string, MenuItem[]>>(WEB_KEYS.CUSTOM_ITEMS, {}),
@@ -45,6 +47,7 @@ export async function loadAllState(): Promise<HydratedDbState> {
       readJson<AteMemory[]>(WEB_KEYS.ATE_MEMS, []),
       readJson<Record<string, string>>(WEB_KEYS.DISH_PHOTOS, {}),
       readJson<boolean>(WEB_KEYS.GF_SAFE, false),
+      readJson<boolean>(WEB_KEYS.DARK_MODE, false),
     ]);
 
   const combined = [...customRestos, ...ALL_RESTAURANTS].map((r) => ({
@@ -58,6 +61,7 @@ export async function loadAllState(): Promise<HydratedDbState> {
     ateMemories,
     customDishPhotos,
     gfSafeOnly,
+    darkMode,
   };
 }
 
@@ -92,6 +96,10 @@ export async function dbDeleteAteMemory(id: string) {
 
 export async function dbSetGfSafeOnly(enabled: boolean) {
   await writeJson(WEB_KEYS.GF_SAFE, enabled);
+}
+
+export async function dbSetDarkMode(enabled: boolean) {
+  await writeJson(WEB_KEYS.DARK_MODE, enabled);
 }
 
 export async function dbSetDishPhoto(dishId: string, photoUri: string) {

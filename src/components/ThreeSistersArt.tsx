@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { CategoryId, SisterId } from '../types';
+import { useFoodies } from '../context/FoodiesContext';
 
 const ART_IMAGES = {
   margo: require('../../assets/sisters/margo.png'),
@@ -22,44 +23,119 @@ const CATEGORY_MINION_MAP: Record<
   CategoryId,
   { src: number; width: number; height: number }
 > = {
-  cafes: { src: ART_IMAGES.minionBob, width: 62, height: 62 },
-  'fast-food': { src: ART_IMAGES.minionBananaJump, width: 62, height: 64 },
-  resto: { src: ART_IMAGES.minionTrio, width: 92, height: 54 },
-  karindiryas: { src: ART_IMAGES.minionBananaPile, width: 84, height: 56 },
-  'samgyup-wings': { src: ART_IMAGES.minionStuartFull, width: 54, height: 64 },
-  'hotpot-ramen': { src: ART_IMAGES.minionSquad, width: 96, height: 54 },
+  cafes: { src: ART_IMAGES.minionBob, width: 58, height: 58 },
+  'fast-food': { src: ART_IMAGES.minionBananaJump, width: 58, height: 60 },
+  resto: { src: ART_IMAGES.minionTrio, width: 86, height: 50 },
+  karindiryas: { src: ART_IMAGES.minionBananaPile, width: 78, height: 52 },
+  'samgyup-wings': { src: ART_IMAGES.minionStuartFull, width: 50, height: 60 },
+  'hotpot-ramen': { src: ART_IMAGES.minionSquad, width: 88, height: 50 },
 };
 
+// Whole, uncropped 3D Minion pairs peeking playfully on the top-left & top-right of cards!
+const PEEK_PAIRS: {
+  left: { src: number; w: number; h: number };
+  right: { src: number; w: number; h: number };
+}[] = [
+  {
+    left: { src: ART_IMAGES.minionBob, w: 36, h: 36 },
+    right: { src: ART_IMAGES.minionStuartFull, w: 30, h: 36 },
+  },
+  {
+    left: { src: ART_IMAGES.minionBananaJump, w: 36, h: 38 },
+    right: { src: ART_IMAGES.minionPull, w: 38, h: 36 },
+  },
+  {
+    left: { src: ART_IMAGES.minionStuartFull, w: 30, h: 36 },
+    right: { src: ART_IMAGES.minionBananaPile, w: 46, h: 34 },
+  },
+  {
+    left: { src: ART_IMAGES.minionPull, w: 38, h: 36 },
+    right: { src: ART_IMAGES.minionBob, w: 36, h: 36 },
+  },
+  {
+    left: { src: ART_IMAGES.minionBananaPile, w: 46, h: 34 },
+    right: { src: ART_IMAGES.minionBananaJump, w: 36, h: 38 },
+  },
+  {
+    left: { src: ART_IMAGES.minionBob, w: 36, h: 36 },
+    right: { src: ART_IMAGES.minionTrio, w: 54, h: 32 },
+  },
+];
+
 /**
- * Circular sister portrait inside a metallic Minion goggle ring
+ * Peeking whole 3D Minions perched right along the TOP-LEFT and TOP-RIGHT
+ * border of a minimalist yellow-themed card (zero clipping, zero cutoffs!).
+ */
+export const CardBorderMinions: React.FC<{
+  pairIndex?: number;
+  sizeScale?: number;
+  offsetTop?: number;
+}> = React.memo(({ pairIndex = 0, sizeScale = 1, offsetTop }) => {
+  const pair = PEEK_PAIRS[((pairIndex % PEEK_PAIRS.length) + PEEK_PAIRS.length) % PEEK_PAIRS.length];
+  const lw = Math.round(pair.left.w * sizeScale);
+  const lh = Math.round(pair.left.h * sizeScale);
+  const rw = Math.round(pair.right.w * sizeScale);
+  const rh = Math.round(pair.right.h * sizeScale);
+  const topLeft = offsetTop ?? -Math.round(lh * 0.62);
+  const topRight = offsetTop ?? -Math.round(rh * 0.62);
+
+  return (
+    <>
+      <Image
+        source={pair.left.src}
+        style={[
+          styles.peekMinionLeft,
+          { width: lw, height: lh, top: topLeft },
+        ]}
+        resizeMode="contain"
+        pointerEvents="none"
+      />
+      <Image
+        source={pair.right.src}
+        style={[
+          styles.peekMinionRight,
+          { width: rw, height: rh, top: topRight },
+        ]}
+        resizeMode="contain"
+        pointerEvents="none"
+      />
+    </>
+  );
+});
+
+/**
+ * Minimalist circular sister avatar with clean soft golden ring
  */
 export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = React.memo(
-  ({ sister, size = 44 }) => {
-    const accentBg =
-      sister === 'margo'
-        ? '#FFF7CC'
-        : sister === 'edith'
-        ? '#FFEAF3'
-        : '#F4EEFF';
+  ({ sister, size = 40 }) => {
+    const { darkMode } = useFoodies();
+    const accentBg = darkMode
+      ? '#2A271B'
+      : sister === 'margo'
+      ? '#FFF8D6'
+      : sister === 'edith'
+      ? '#FFF0F6'
+      : '#F5F0FF';
 
     return (
       <View
         style={[
-          styles.goggleRing,
+          styles.avatarRing,
           {
             width: size,
             height: size,
             borderRadius: size / 2,
             backgroundColor: accentBg,
+            borderColor: darkMode ? 'rgba(255, 224, 71, 0.36)' : 'rgba(226, 182, 16, 0.48)',
           },
         ]}
       >
         <Image
           source={ART_IMAGES[sister]}
           style={{
-            width: size - 6,
-            height: size - 6,
-            borderRadius: (size - 6) / 2,
+            width: size - 4,
+            height: size - 4,
+            borderRadius: (size - 4) / 2,
           }}
           resizeMode="cover"
         />
@@ -69,12 +145,13 @@ export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = React
 );
 
 /**
- * Whole, uncropped Real 3D Minion inside a metallic silver Minion Goggle badge (for headers)
+ * Minimalist whole 3D Minion inside a crisp yellow-rimmed circle badge (for headers)
  */
 export const MinionBadge: React.FC<{
   size?: number;
   variant?: 'bob' | 'hungry' | 'stuart' | 'tall';
-}> = React.memo(({ size = 46, variant = 'bob' }) => {
+}> = React.memo(({ size = 44, variant = 'bob' }) => {
+  const { colors } = useFoodies();
   const src =
     variant === 'hungry'
       ? ART_IMAGES.minionBananaJump
@@ -85,34 +162,32 @@ export const MinionBadge: React.FC<{
       : ART_IMAGES.minionBob;
 
   return (
-    <View style={styles.goggleBadgeOuter}>
-      <View style={styles.goggleStrapMini} />
-      <View
-        style={[
-          styles.minionGoggleRing,
-          {
-            width: size,
-            height: size,
-            borderRadius: size / 2,
-          },
-        ]}
-      >
-        <Image
-          source={src}
-          style={{
-            width: size - 10,
-            height: size - 10,
-          }}
-          resizeMode="contain"
-        />
-      </View>
-      <View style={styles.goggleStrapMini} />
+    <View
+      style={[
+        styles.minionRing,
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: colors.bgCard,
+          borderColor: colors.neonYellowBorder,
+        },
+      ]}
+    >
+      <Image
+        source={src}
+        style={{
+          width: size - 10,
+          height: size - 10,
+        }}
+        resizeMode="contain"
+      />
     </View>
   );
 });
 
 /**
- * Whole, uncropped Real 3D Minion (or full Minion group) for each Iloilo Category Card
+ * Whole, uncropped Real 3D Minion (or full Minion group) for Category Banners
  */
 export const CategoryMinion: React.FC<{ categoryId: CategoryId; size?: number }> = React.memo(
   ({ categoryId, size }) => {
@@ -169,56 +244,64 @@ export const ThreeSistersBanner: React.FC = React.memo(() => {
 /**
  * Cute whole Bob with Tim empty state illustration for Ate! and Favorites
  */
-export const FluffyEmptyArt: React.FC = React.memo(() => (
-  <View style={styles.emptyWrap}>
-    <Svg width={154} height={154} viewBox="0 0 154 154" style={StyleSheet.absoluteFill}>
-      <Defs>
-        <RadialGradient id="emptyBobHalo" cx="50%" cy="50%" r="50%">
-          <Stop offset="0%" stopColor="#FFE140" stopOpacity="0.48" />
-          <Stop offset="100%" stopColor="#FFE140" stopOpacity="0" />
-        </RadialGradient>
-      </Defs>
-      <Circle cx="77" cy="77" r="70" fill="url(#emptyBobHalo)" />
-      <Circle cx="77" cy="77" r="56" fill="none" stroke="#B6BCC7" strokeWidth="5" strokeOpacity="0.55" />
-    </Svg>
-    <Image
-      source={ART_IMAGES.minionBob}
-      style={styles.emptyImage}
-      resizeMode="contain"
-    />
-  </View>
-));
+export const FluffyEmptyArt: React.FC = React.memo(() => {
+  const { darkMode } = useFoodies();
+  return (
+    <View style={styles.emptyWrap}>
+      <Svg width={154} height={154} viewBox="0 0 154 154" style={StyleSheet.absoluteFill}>
+        <Defs>
+          <RadialGradient id="emptyBobHalo" cx="50%" cy="50%" r="50%">
+            <Stop offset="0%" stopColor="#FFE140" stopOpacity={darkMode ? '0.28' : '0.42'} />
+            <Stop offset="100%" stopColor="#FFE140" stopOpacity="0" />
+          </RadialGradient>
+        </Defs>
+        <Circle cx="77" cy="77" r="70" fill="url(#emptyBobHalo)" />
+        <Circle
+          cx="77"
+          cy="77"
+          r="56"
+          fill="none"
+          stroke={darkMode ? '#FFE047' : '#E2B610'}
+          strokeWidth="2"
+          strokeOpacity="0.45"
+        />
+      </Svg>
+      <Image
+        source={ART_IMAGES.minionBob}
+        style={styles.emptyImage}
+        resizeMode="contain"
+      />
+    </View>
+  );
+});
 
 const styles = StyleSheet.create({
-  goggleRing: {
+  peekMinionLeft: {
+    position: 'absolute',
+    left: 10,
+    zIndex: 10,
+  },
+  peekMinionRight: {
+    position: 'absolute',
+    right: 10,
+    zIndex: 10,
+  },
+  avatarRing: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2.6,
-    borderColor: '#A9B1BE',
+    borderWidth: 1.8,
     overflow: 'hidden',
   },
-  goggleBadgeOuter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  goggleStrapMini: {
-    width: 6,
-    height: 10,
-    backgroundColor: '#2B2820',
-    borderRadius: 2,
-  },
-  minionGoggleRing: {
+  minionRing: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 3,
-    borderColor: '#AEB6C4',
+    borderWidth: 2,
     overflow: 'hidden',
   },
   catMinionBox: {
     alignItems: 'flex-end',
     justifyContent: 'flex-end',
-    minHeight: 60,
+    minHeight: 54,
   },
   heroBannerWrap: {
     width: '100%',
@@ -237,7 +320,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   emptyImage: {
-    width: 120,
-    height: 124,
+    width: 118,
+    height: 122,
   },
 });

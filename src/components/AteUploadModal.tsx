@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Image,
@@ -16,7 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { getCategoryMeta } from '../data';
 import { useFoodies } from '../context/FoodiesContext';
 import { Restaurant } from '../types';
-import { Colors, Shadows } from '../theme/colors';
+import { ThemeColors, getShadows } from '../theme/colors';
 import { HeartButton, SpringButton } from './AnimatedPrimitives';
 import { SisterAvatar } from './ThreeSistersArt';
 
@@ -43,7 +43,8 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
   initialRestaurant,
   onSave,
 }) => {
-  const { restaurants } = useFoodies();
+  const { restaurants, colors, shadows } = useFoodies();
+  const styles = useMemo(() => createStyles(colors, shadows), [colors, shadows]);
   const [photoUri, setPhotoUri] = useState<string>('');
   const [restaurantName, setRestaurantName] = useState<string>('');
   const [restaurantId, setRestaurantId] = useState<string | undefined>(undefined);
@@ -174,7 +175,7 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
               </View>
             </View>
             <SpringButton onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={20} color={Colors.textPrimary} />
+              <Ionicons name="close" size={20} color={colors.textPrimary} />
             </SpringButton>
           </View>
 
@@ -189,22 +190,22 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
                 <Image source={{ uri: photoUri }} style={styles.previewImage} />
                 <View style={styles.previewActions}>
                   <SpringButton onPress={pickImageFromLibrary} style={styles.changePhotoBtn}>
-                    <Ionicons name="images" size={14} color={Colors.textOnYellow} />
+                    <Ionicons name="images" size={14} color={colors.textOnYellow} />
                     <Text style={styles.changePhotoText}>Change Photo</Text>
                   </SpringButton>
                 </View>
               </View>
             ) : (
               <View style={styles.uploadBox}>
-                <Ionicons name="camera-outline" size={34} color={Colors.neonYellow} />
+                <Ionicons name="camera-outline" size={34} color={colors.neonYellowSoft} />
                 <Text style={styles.uploadHint}>Snap or upload your yummy food date!</Text>
                 <View style={styles.uploadBtnRow}>
                   <SpringButton onPress={pickImageFromLibrary} style={styles.primaryPickBtn}>
-                    <Ionicons name="images" size={16} color={Colors.textOnYellow} />
+                    <Ionicons name="images" size={16} color={colors.textOnYellow} />
                     <Text style={styles.primaryPickText}>Gallery</Text>
                   </SpringButton>
                   <SpringButton onPress={takePhotoWithCamera} style={styles.secondaryPickBtn}>
-                    <Ionicons name="camera" size={16} color={Colors.neonYellow} />
+                    <Ionicons name="camera" size={16} color={colors.neonYellowSoft} />
                     <Text style={styles.secondaryPickText}>Camera</Text>
                   </SpringButton>
                 </View>
@@ -222,7 +223,7 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
               }}
               onFocus={() => setShowSuggestions(true)}
               placeholder="e.g., Netong's Batchoy, Madge Cafe, Nabe..."
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
             />
             {showSuggestions && matchingRestos.length > 0 && (
@@ -251,7 +252,7 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
               value={dishOrdered}
               onChangeText={setDishOrdered}
               placeholder="e.g., Baked Scallops & Black Sesame Oat Latte"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
             />
 
@@ -261,7 +262,7 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
               value={caption}
               onChangeText={setCaption}
               placeholder="How was it? Would you go back together?"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={[styles.input, styles.textArea]}
               multiline
             />
@@ -280,7 +281,7 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
                       <Ionicons
                         name={star <= rating ? 'star' : 'star-outline'}
                         size={26}
-                        color={star <= rating ? Colors.neonYellow : Colors.textMuted}
+                        color={star <= rating ? colors.neonYellow : colors.textMuted}
                       />
                     </SpringButton>
                   ))}
@@ -301,9 +302,9 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
             <Text style={styles.label}>Spicy Level</Text>
             <View style={styles.verdictRow}>
               {[
-                { key: 'gf-safe' as const, label: 'Not Spicy', color: Colors.gfSafe },
-                { key: 'mild' as const, label: 'Mild', color: Colors.mildSpice },
-                { key: 'too-spicy' as const, label: 'Spicy', color: Colors.spicy },
+                { key: 'gf-safe' as const, label: 'None', color: colors.textPrimary },
+                { key: 'mild' as const, label: 'Mild', color: colors.mildSpice },
+                { key: 'too-spicy' as const, label: 'Spicy', color: colors.spicy },
               ].map((opt) => {
                 const active = spicyVerdict === opt.key;
                 return (
@@ -314,14 +315,14 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
                       styles.verdictChip,
                       active && {
                         borderColor: opt.color,
-                        backgroundColor: 'rgba(255,255,255,0.09)',
+                        backgroundColor: colors.bgElevated,
                       },
                     ]}
                   >
                     <Text
                       style={[
                         styles.verdictText,
-                        { color: active ? opt.color : Colors.textSecondary },
+                        { color: active ? opt.color : colors.textSecondary },
                       ]}
                     >
                       {opt.label}
@@ -333,7 +334,7 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
 
             {/* Save Button */}
             <SpringButton onPress={handleSave} style={styles.saveBtn}>
-              <Ionicons name="sparkles" size={18} color={Colors.textOnYellow} />
+              <Ionicons name="sparkles" size={18} color={colors.textOnYellow} />
               <Text style={styles.saveBtnText}>Save Memory to Ate!</Text>
             </SpringButton>
           </ScrollView>
@@ -343,234 +344,235 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(6, 6, 10, 0.78)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: Colors.bgModal,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderTopWidth: 1.5,
-    borderColor: Colors.neonYellowBorder,
-    maxHeight: '90%',
-    paddingBottom: 24,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  title: {
-    color: Colors.textPrimary,
-    fontSize: 19,
-    fontWeight: '800',
-  },
-  subtitle: {
-    color: Colors.textSecondary,
-    fontSize: 12,
-    marginTop: 1,
-  },
-  closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Colors.bgCard,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  body: {
-    padding: 20,
-    gap: 12,
-  },
-  uploadBox: {
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: Colors.neonYellowBorder,
-    backgroundColor: Colors.neonYellowDim,
-    borderRadius: 20,
-    paddingVertical: 24,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    gap: 10,
-  },
-  uploadHint: {
-    color: Colors.textPrimary,
-    fontSize: 13.5,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  uploadBtnRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 4,
-  },
-  primaryPickBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.neonYellow,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 14,
-  },
-  primaryPickText: {
-    color: Colors.textOnYellow,
-    fontWeight: '800',
-    fontSize: 13.5,
-  },
-  secondaryPickBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.bgCard,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.neonYellowBorder,
-  },
-  secondaryPickText: {
-    color: Colors.textPrimary,
-    fontWeight: '700',
-    fontSize: 13.5,
-  },
-  previewWrap: {
-    borderRadius: 20,
-    overflow: 'hidden',
-    borderWidth: 1.5,
-    borderColor: Colors.neonYellowBorder,
-  },
-  previewImage: {
-    width: '100%',
-    height: 200,
-    resizeMode: 'cover',
-  },
-  previewActions: {
-    position: 'absolute',
-    bottom: 10,
-    right: 10,
-  },
-  changePhotoBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.neonYellow,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 12,
-  },
-  changePhotoText: {
-    color: Colors.textOnYellow,
-    fontWeight: '800',
-    fontSize: 12,
-  },
-  label: {
-    color: Colors.textSecondary,
-    fontSize: 12.5,
-    fontWeight: '700',
-    marginTop: 4,
-    letterSpacing: 0.3,
-  },
-  input: {
-    backgroundColor: Colors.bgCard,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    color: Colors.textPrimary,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 14.5,
-  },
-  textArea: {
-    minHeight: 74,
-    textAlignVertical: 'top',
-  },
-  suggestionBox: {
-    backgroundColor: Colors.bgElevated,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.neonYellowBorder,
-    overflow: 'hidden',
-  },
-  suggestionItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  suggestionName: {
-    color: Colors.textPrimary,
-    fontSize: 13.5,
-    fontWeight: '600',
-  },
-  suggestionSub: {
-    color: Colors.neonYellowSoft,
-    fontSize: 11.5,
-  },
-  rowBetween: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 2,
-  },
-  starsRow: {
-    flexDirection: 'row',
-    gap: 6,
-    marginTop: 6,
-  },
-  starBtn: {
-    padding: 2,
-  },
-  verdictRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  verdictChip: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    backgroundColor: Colors.bgCard,
-    alignItems: 'center',
-  },
-  verdictText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-  },
-  saveBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: Colors.neonYellow,
-    paddingVertical: 15,
-    borderRadius: 16,
-    marginTop: 10,
-    ...Shadows.neonSoft,
-  },
-  saveBtnText: {
-    color: Colors.textOnYellow,
-    fontSize: 15.5,
-    fontWeight: '900',
-    letterSpacing: 0.3,
-  },
-});
+const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof getShadows>) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: colors.modalBackdrop,
+      justifyContent: 'flex-end',
+    },
+    sheet: {
+      backgroundColor: colors.bgModal,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      borderTopWidth: 1.5,
+      borderColor: colors.neonYellowBorder,
+      maxHeight: '90%',
+      paddingBottom: 24,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 20,
+      paddingTop: 18,
+      paddingBottom: 14,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    headerLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+    },
+    title: {
+      color: colors.textPrimary,
+      fontSize: 19,
+      fontWeight: '800',
+    },
+    subtitle: {
+      color: colors.textSecondary,
+      fontSize: 12,
+      marginTop: 1,
+    },
+    closeBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.bgElevated,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    body: {
+      padding: 20,
+      gap: 12,
+    },
+    uploadBox: {
+      borderWidth: 1.5,
+      borderStyle: 'dashed',
+      borderColor: colors.neonYellowBorder,
+      backgroundColor: colors.neonYellowDim,
+      borderRadius: 20,
+      paddingVertical: 24,
+      paddingHorizontal: 16,
+      alignItems: 'center',
+      gap: 10,
+    },
+    uploadHint: {
+      color: colors.textPrimary,
+      fontSize: 13.5,
+      fontWeight: '600',
+      textAlign: 'center',
+    },
+    uploadBtnRow: {
+      flexDirection: 'row',
+      gap: 10,
+      marginTop: 4,
+    },
+    primaryPickBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.neonYellow,
+      paddingHorizontal: 18,
+      paddingVertical: 10,
+      borderRadius: 14,
+    },
+    primaryPickText: {
+      color: colors.textOnYellow,
+      fontWeight: '800',
+      fontSize: 13.5,
+    },
+    secondaryPickBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.bgCard,
+      paddingHorizontal: 18,
+      paddingVertical: 10,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.neonYellowBorder,
+    },
+    secondaryPickText: {
+      color: colors.textPrimary,
+      fontWeight: '700',
+      fontSize: 13.5,
+    },
+    previewWrap: {
+      borderRadius: 20,
+      overflow: 'hidden',
+      borderWidth: 1.5,
+      borderColor: colors.neonYellowBorder,
+    },
+    previewImage: {
+      width: '100%',
+      height: 200,
+      resizeMode: 'cover',
+    },
+    previewActions: {
+      position: 'absolute',
+      bottom: 10,
+      right: 10,
+    },
+    changePhotoBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.neonYellow,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      borderRadius: 12,
+    },
+    changePhotoText: {
+      color: colors.textOnYellow,
+      fontWeight: '800',
+      fontSize: 12,
+    },
+    label: {
+      color: colors.textSecondary,
+      fontSize: 12.5,
+      fontWeight: '700',
+      marginTop: 4,
+      letterSpacing: 0.3,
+    },
+    input: {
+      backgroundColor: colors.inputBg,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+      color: colors.textPrimary,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      fontSize: 14.5,
+    },
+    textArea: {
+      minHeight: 74,
+      textAlignVertical: 'top',
+    },
+    suggestionBox: {
+      backgroundColor: colors.bgElevated,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.neonYellowBorder,
+      overflow: 'hidden',
+    },
+    suggestionItem: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    suggestionName: {
+      color: colors.textPrimary,
+      fontSize: 13.5,
+      fontWeight: '600',
+    },
+    suggestionSub: {
+      color: colors.neonYellowSoft,
+      fontSize: 11.5,
+    },
+    rowBetween: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginTop: 2,
+    },
+    starsRow: {
+      flexDirection: 'row',
+      gap: 6,
+      marginTop: 6,
+    },
+    starBtn: {
+      padding: 2,
+    },
+    verdictRow: {
+      flexDirection: 'row',
+      gap: 8,
+    },
+    verdictChip: {
+      flex: 1,
+      paddingVertical: 10,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+      backgroundColor: colors.inputBg,
+      alignItems: 'center',
+    },
+    verdictText: {
+      fontSize: 12.5,
+      fontWeight: '700',
+    },
+    saveBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      backgroundColor: colors.neonYellow,
+      paddingVertical: 15,
+      borderRadius: 16,
+      marginTop: 10,
+      ...shadows.neonSoft,
+    },
+    saveBtnText: {
+      color: colors.textOnYellow,
+      fontSize: 15.5,
+      fontWeight: '900',
+      letterSpacing: 0.3,
+    },
+  });

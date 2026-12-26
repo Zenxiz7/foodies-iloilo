@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -12,7 +12,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { CategoryId, MenuItem, Restaurant, SpiceLevel } from '../types';
-import { Colors, Shadows } from '../theme/colors';
+import { ThemeColors, getShadows } from '../theme/colors';
+import { useFoodies } from '../context/FoodiesContext';
 import { SpringButton } from './AnimatedPrimitives';
 
 interface AddSpotModalProps {
@@ -30,6 +31,8 @@ export const AddSpotModal: React.FC<AddSpotModalProps> = ({
   onClose,
   onSave,
 }) => {
+  const { colors, shadows } = useFoodies();
+  const styles = useMemo(() => createStyles(colors, shadows), [colors, shadows]);
   const [name, setName] = useState('');
   const [district, setDistrict] = useState('Mandurriao');
   const [address, setAddress] = useState('');
@@ -102,7 +105,7 @@ export const AddSpotModal: React.FC<AddSpotModalProps> = ({
               <Text style={styles.subtitle}>Saved to your local SQLite DB ({categoryTitle})</Text>
             </View>
             <SpringButton onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={20} color={Colors.textPrimary} />
+              <Ionicons name="close" size={20} color={colors.textPrimary} />
             </SpringButton>
           </View>
 
@@ -112,7 +115,7 @@ export const AddSpotModal: React.FC<AddSpotModalProps> = ({
               value={name}
               onChangeText={setName}
               placeholder="e.g., Biscocho Haus, Maridel's, Hidden Karinderya..."
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
             />
 
@@ -121,7 +124,7 @@ export const AddSpotModal: React.FC<AddSpotModalProps> = ({
               value={district}
               onChangeText={setDistrict}
               placeholder="Jaro, La Paz, Molo, Atria, Festive Walk, City Proper..."
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
             />
 
@@ -130,7 +133,7 @@ export const AddSpotModal: React.FC<AddSpotModalProps> = ({
               value={address}
               onChangeText={setAddress}
               placeholder="Street / Mall / Landmark in Iloilo"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
             />
 
@@ -141,7 +144,7 @@ export const AddSpotModal: React.FC<AddSpotModalProps> = ({
                   value={hours}
                   onChangeText={setHours}
                   placeholder="9:00 AM – 9:00 PM"
-                  placeholderTextColor={Colors.textMuted}
+                  placeholderTextColor={colors.textMuted}
                   style={styles.input}
                 />
               </View>
@@ -157,7 +160,7 @@ export const AddSpotModal: React.FC<AddSpotModalProps> = ({
                       <Text
                         style={[
                           styles.tierText,
-                          priceTier === tier && { color: Colors.textOnYellow },
+                          priceTier === tier && { color: colors.textOnYellow },
                         ]}
                       >
                         {tier}
@@ -173,7 +176,7 @@ export const AddSpotModal: React.FC<AddSpotModalProps> = ({
               value={tagline}
               onChangeText={setTagline}
               placeholder="What makes this Iloilo spot great?"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
             />
 
@@ -183,7 +186,7 @@ export const AddSpotModal: React.FC<AddSpotModalProps> = ({
                 value={firstDish}
                 onChangeText={setFirstDish}
                 placeholder="Dish name"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 style={[styles.input, { flex: 1 }]}
               />
               <TextInput
@@ -191,7 +194,7 @@ export const AddSpotModal: React.FC<AddSpotModalProps> = ({
                 onChangeText={setFirstPrice}
                 placeholder="₱ Price"
                 keyboardType="numeric"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 style={[styles.input, { width: 92 }]}
               />
             </View>
@@ -199,19 +202,19 @@ export const AddSpotModal: React.FC<AddSpotModalProps> = ({
             <Text style={styles.label}>Best Seller Spice Level</Text>
             <View style={styles.spiceRow}>
               {[
-                { key: 'none' as SpiceLevel, label: 'Not Spicy', color: Colors.gfSafe },
-                { key: 'mild' as SpiceLevel, label: 'Mild', color: Colors.mildSpice },
-                { key: 'spicy' as SpiceLevel, label: 'Spicy', color: Colors.spicy },
+                { key: 'none' as SpiceLevel, label: 'None', color: colors.textPrimary },
+                { key: 'mild' as SpiceLevel, label: 'Mild', color: colors.mildSpice },
+                { key: 'spicy' as SpiceLevel, label: 'Spicy', color: colors.spicy },
               ].map((opt) => (
                 <SpringButton
                   key={opt.key}
                   onPress={() => setFirstSpice(opt.key)}
                   style={[
                     styles.spiceChip,
-                    firstSpice === opt.key && { borderColor: opt.color, backgroundColor: 'rgba(255,255,255,0.08)' },
+                    firstSpice === opt.key && { borderColor: opt.color, backgroundColor: colors.bgElevated },
                   ]}
                 >
-                  <Text style={[styles.spiceChipText, { color: firstSpice === opt.key ? opt.color : Colors.textSecondary }]}>
+                  <Text style={[styles.spiceChipText, { color: firstSpice === opt.key ? opt.color : colors.textSecondary }]}>
                     {opt.label}
                   </Text>
                 </SpringButton>
@@ -219,7 +222,7 @@ export const AddSpotModal: React.FC<AddSpotModalProps> = ({
             </View>
 
             <SpringButton onPress={handleSave} style={styles.saveBtn}>
-              <Ionicons name="checkmark-circle" size={18} color={Colors.textOnYellow} />
+              <Ionicons name="checkmark-circle" size={18} color={colors.textOnYellow} />
               <Text style={styles.saveBtnText}>Save Spot to Database</Text>
             </SpringButton>
           </ScrollView>
@@ -242,6 +245,8 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
   onClose,
   onSave,
 }) => {
+  const { colors, shadows } = useFoodies();
+  const styles = useMemo(() => createStyles(colors, shadows), [colors, shadows]);
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('');
@@ -293,7 +298,7 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
               </Text>
             </View>
             <SpringButton onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={20} color={Colors.textPrimary} />
+              <Ionicons name="close" size={20} color={colors.textPrimary} />
             </SpringButton>
           </View>
 
@@ -303,7 +308,7 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
               value={name}
               onChangeText={setName}
               placeholder="e.g., Iced Matcha, Garlic Scallops..."
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
             />
 
@@ -313,7 +318,7 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
               onChangeText={setPrice}
               placeholder="e.g., 185 (leave 0 if included in unli)"
               keyboardType="numeric"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
             />
 
@@ -322,7 +327,7 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
               value={description}
               onChangeText={setDescription}
               placeholder="Flavor notes or what's inside..."
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={[styles.input, { minHeight: 68, textAlignVertical: 'top' }]}
               multiline
             />
@@ -330,19 +335,19 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
             <Text style={styles.label}>Spice Level</Text>
             <View style={styles.spiceRow}>
               {[
-                { key: 'none' as SpiceLevel, label: 'Not Spicy', color: Colors.gfSafe },
-                { key: 'mild' as SpiceLevel, label: 'Mildly Spicy', color: Colors.mildSpice },
-                { key: 'spicy' as SpiceLevel, label: 'Spicy', color: Colors.spicy },
+                { key: 'none' as SpiceLevel, label: 'None', color: colors.textPrimary },
+                { key: 'mild' as SpiceLevel, label: 'Mildly Spicy', color: colors.mildSpice },
+                { key: 'spicy' as SpiceLevel, label: 'Spicy', color: colors.spicy },
               ].map((opt) => (
                 <SpringButton
                   key={opt.key}
                   onPress={() => setSpiceLevel(opt.key)}
                   style={[
                     styles.spiceChip,
-                    spiceLevel === opt.key && { borderColor: opt.color, backgroundColor: 'rgba(255,255,255,0.08)' },
+                    spiceLevel === opt.key && { borderColor: opt.color, backgroundColor: colors.bgElevated },
                   ]}
                 >
-                  <Text style={[styles.spiceChipText, { color: spiceLevel === opt.key ? opt.color : Colors.textSecondary }]}>
+                  <Text style={[styles.spiceChipText, { color: spiceLevel === opt.key ? opt.color : colors.textSecondary }]}>
                     {opt.label}
                   </Text>
                 </SpringButton>
@@ -356,9 +361,9 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
               <Ionicons
                 name={isBestSeller ? 'star' : 'star-outline'}
                 size={16}
-                color={isBestSeller ? Colors.neonYellowSoft : Colors.textSecondary}
+                color={isBestSeller ? colors.neonYellowSoft : colors.textSecondary}
               />
-              <Text style={[styles.bestToggleText, isBestSeller && { color: Colors.neonYellowSoft }]}>
+              <Text style={[styles.bestToggleText, isBestSeller && { color: colors.neonYellowSoft }]}>
                 Mark as Best Seller
               </Text>
             </SpringButton>
@@ -368,8 +373,8 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
               style={[
                 styles.bestToggle,
                 containsShrimp && {
-                  backgroundColor: '#FFF0E6',
-                  borderColor: 'rgba(234, 88, 12, 0.45)',
+                  backgroundColor: colors.shrimpBg,
+                  borderColor: colors.shrimpBorder,
                 },
               ]}
             >
@@ -377,7 +382,7 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
               <Text
                 style={[
                   styles.bestToggleText,
-                  containsShrimp && { color: '#C2410C' },
+                  containsShrimp && { color: colors.shrimp },
                 ]}
               >
                 Contains Shrimp
@@ -385,7 +390,7 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
             </SpringButton>
 
             <SpringButton onPress={handleSave} style={styles.saveBtn}>
-              <Ionicons name="add-circle" size={18} color={Colors.textOnYellow} />
+              <Ionicons name="add-circle" size={18} color={colors.textOnYellow} />
               <Text style={styles.saveBtnText}>Add Dish to Menu</Text>
             </SpringButton>
           </ScrollView>
@@ -395,149 +400,150 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(6, 6, 10, 0.78)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: Colors.bgModal,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-    borderTopWidth: 1.4,
-    borderColor: Colors.neonYellowBorder,
-    maxHeight: '88%',
-    paddingBottom: 22,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingTop: 18,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  title: {
-    color: Colors.textPrimary,
-    fontSize: 19,
-    fontWeight: '800',
-  },
-  subtitle: {
-    color: Colors.textSecondary,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Colors.bgCard,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  body: {
-    padding: 20,
-    gap: 11,
-  },
-  label: {
-    color: Colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '700',
-    marginTop: 2,
-  },
-  input: {
-    backgroundColor: Colors.bgCard,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    color: Colors.textPrimary,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-    fontSize: 14,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: 10,
-    alignItems: 'flex-end',
-  },
-  tierRow: {
-    flexDirection: 'row',
-    gap: 5,
-  },
-  tierBtn: {
-    backgroundColor: Colors.bgCard,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    borderRadius: 11,
-    paddingHorizontal: 10,
-    paddingVertical: 11,
-  },
-  tierBtnActive: {
-    backgroundColor: Colors.neonYellow,
-    borderColor: Colors.neonYellow,
-  },
-  tierText: {
-    color: Colors.textSecondary,
-    fontSize: 12.5,
-    fontWeight: '800',
-  },
-  spiceRow: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  spiceChip: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    backgroundColor: Colors.bgCard,
-    alignItems: 'center',
-  },
-  spiceChipText: {
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  bestToggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: Colors.bgCard,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    borderRadius: 14,
-    marginTop: 4,
-  },
-  bestToggleActive: {
-    backgroundColor: Colors.neonYellowDim,
-    borderColor: Colors.neonYellowBorder,
-  },
-  bestToggleText: {
-    color: Colors.textSecondary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  saveBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: Colors.neonYellow,
-    paddingVertical: 14,
-    borderRadius: 15,
-    marginTop: 8,
-    ...Shadows.neonSoft,
-  },
-  saveBtnText: {
-    color: Colors.textOnYellow,
-    fontSize: 15,
-    fontWeight: '900',
-  },
-});
+const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof getShadows>) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: colors.modalBackdrop,
+      justifyContent: 'flex-end',
+    },
+    sheet: {
+      backgroundColor: colors.bgModal,
+      borderTopLeftRadius: 26,
+      borderTopRightRadius: 26,
+      borderTopWidth: 1.4,
+      borderColor: colors.neonYellowBorder,
+      maxHeight: '88%',
+      paddingBottom: 22,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 20,
+      paddingTop: 18,
+      paddingBottom: 14,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    title: {
+      color: colors.textPrimary,
+      fontSize: 19,
+      fontWeight: '800',
+    },
+    subtitle: {
+      color: colors.textSecondary,
+      fontSize: 12,
+      marginTop: 2,
+    },
+    closeBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.bgElevated,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    body: {
+      padding: 20,
+      gap: 11,
+    },
+    label: {
+      color: colors.textSecondary,
+      fontSize: 12,
+      fontWeight: '700',
+      marginTop: 2,
+    },
+    input: {
+      backgroundColor: colors.inputBg,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+      color: colors.textPrimary,
+      paddingHorizontal: 13,
+      paddingVertical: 11,
+      fontSize: 14,
+    },
+    row: {
+      flexDirection: 'row',
+      gap: 10,
+      alignItems: 'flex-end',
+    },
+    tierRow: {
+      flexDirection: 'row',
+      gap: 5,
+    },
+    tierBtn: {
+      backgroundColor: colors.inputBg,
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+      borderRadius: 11,
+      paddingHorizontal: 10,
+      paddingVertical: 11,
+    },
+    tierBtnActive: {
+      backgroundColor: colors.neonYellow,
+      borderColor: colors.neonYellow,
+    },
+    tierText: {
+      color: colors.textSecondary,
+      fontSize: 12.5,
+      fontWeight: '800',
+    },
+    spiceRow: {
+      flexDirection: 'row',
+      gap: 8,
+    },
+    spiceChip: {
+      flex: 1,
+      paddingVertical: 10,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+      backgroundColor: colors.inputBg,
+      alignItems: 'center',
+    },
+    spiceChipText: {
+      fontSize: 12,
+      fontWeight: '700',
+    },
+    bestToggle: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      backgroundColor: colors.inputBg,
+      borderWidth: 1,
+      borderColor: colors.borderLight,
+      paddingHorizontal: 14,
+      paddingVertical: 11,
+      borderRadius: 14,
+      marginTop: 4,
+    },
+    bestToggleActive: {
+      backgroundColor: colors.neonYellowDim,
+      borderColor: colors.neonYellowBorder,
+    },
+    bestToggleText: {
+      color: colors.textSecondary,
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    saveBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      backgroundColor: colors.neonYellow,
+      paddingVertical: 14,
+      borderRadius: 15,
+      marginTop: 8,
+      ...shadows.neonSoft,
+    },
+    saveBtnText: {
+      color: colors.textOnYellow,
+      fontSize: 15,
+      fontWeight: '900',
+    },
+  });

@@ -58,6 +58,7 @@ export interface HydratedDbState {
   ateMemories: AteMemory[];
   customDishPhotos: Record<string, string>;
   gfSafeOnly: boolean;
+  darkMode: boolean;
 }
 
 /**
@@ -186,12 +187,13 @@ export async function initDatabase(): Promise<HydratedDbState> {
 export async function loadAllState(): Promise<HydratedDbState> {
   const db = await getDb();
 
-  const [restoRows, itemRows, favRows, memRows, settingRow] = await Promise.all([
+  const [restoRows, itemRows, favRows, memRows, settingRow, darkRow] = await Promise.all([
     db.getAllAsync<RestaurantRow>('SELECT * FROM restaurants ORDER BY is_custom DESC, rowid ASC'),
     db.getAllAsync<MenuItemRow>('SELECT * FROM menu_items ORDER BY rowid ASC'),
     db.getAllAsync<{ restaurant_id: string }>('SELECT restaurant_id FROM favorites ORDER BY created_at DESC'),
     db.getAllAsync<AteMemoryRow>('SELECT * FROM ate_memories ORDER BY date_iso DESC'),
     db.getFirstAsync<{ value: string }>("SELECT value FROM app_settings WHERE key = 'gf_safe_only'"),
+    db.getFirstAsync<{ value: string }>("SELECT value FROM app_settings WHERE key = 'dark_mode'"),
   ]);
 
   const itemsByResto: Record<string, MenuItem[]> = {};
@@ -252,6 +254,7 @@ export async function loadAllState(): Promise<HydratedDbState> {
     ateMemories,
     customDishPhotos,
     gfSafeOnly: settingRow?.value === '1',
+    darkMode: darkRow?.value === '1',
   };
 }
 
@@ -298,6 +301,14 @@ export async function dbSetGfSafeOnly(enabled: boolean) {
   const db = await getDb();
   await db.runAsync(
     "INSERT OR REPLACE INTO app_settings (key, value) VALUES ('gf_safe_only', ?)",
+    enabled ? '1' : '0'
+  );
+}
+
+export async function dbSetDarkMode(enabled: boolean) {
+  const db = await getDb();
+  await db.runAsync(
+    "INSERT OR REPLACE INTO app_settings (key, value) VALUES ('dark_mode', ?)",
     enabled ? '1' : '0'
   );
 }

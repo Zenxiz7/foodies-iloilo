@@ -1,16 +1,18 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { ALL_RESTAURANTS } from '../data';
 import {
   dbDeleteAteMemory,
   dbInsertAteMemory,
   dbInsertMenuItem,
   dbInsertRestaurant,
+  dbSetDarkMode,
   dbSetDishPhoto,
   dbSetGfSafeOnly,
   dbToggleFavoriteMemory,
   dbToggleFavoriteRestaurant,
   initDatabase,
 } from '../db/database';
+import { DarkColors, getShadows, LightColors, ThemeColors } from '../theme/colors';
 import { AteMemory, MenuItem, Restaurant } from '../types';
 
 interface FoodiesContextValue {
@@ -18,6 +20,9 @@ interface FoodiesContextValue {
   favoriteRestaurantIds: string[];
   ateMemories: AteMemory[];
   gfSafeOnly: boolean;
+  darkMode: boolean;
+  colors: ThemeColors;
+  shadows: ReturnType<typeof getShadows>;
   customDishPhotos: Record<string, string>;
   isLoaded: boolean;
   isRestaurantFavorite: (id: string) => boolean;
@@ -26,6 +31,7 @@ interface FoodiesContextValue {
   toggleFavoriteMemory: (id: string) => void;
   deleteAteMemory: (id: string) => void;
   toggleGfSafeOnly: () => void;
+  toggleDarkMode: () => void;
   setDishPhoto: (dishId: string, photoUri: string) => void;
   addCustomRestaurant: (resto: Restaurant) => void;
   addCustomDish: (restaurantId: string, item: MenuItem) => void;
@@ -40,8 +46,12 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
   const [favoriteRestaurantIds, setFavoriteRestaurantIds] = useState<string[]>([]);
   const [ateMemories, setAteMemories] = useState<AteMemory[]>([]);
   const [gfSafeOnly, setGfSafeOnly] = useState<boolean>(false);
+  const [darkMode, setDarkMode] = useState<boolean>(false);
   const [customDishPhotos, setCustomDishPhotos] = useState<Record<string, string>>({});
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
+
+  const colors = darkMode ? DarkColors : LightColors;
+  const shadows = useMemo(() => getShadows(darkMode), [darkMode]);
 
   useEffect(() => {
     let active = true;
@@ -53,6 +63,7 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
         setAteMemories(state.ateMemories);
         setCustomDishPhotos(state.customDishPhotos);
         setGfSafeOnly(state.gfSafeOnly);
+        setDarkMode(state.darkMode);
       })
       .catch(() => {
         // Fallback silently to bundled catalog
@@ -111,6 +122,14 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   };
 
+  const toggleDarkMode = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      dbSetDarkMode(next).catch(() => {});
+      return next;
+    });
+  };
+
   const setDishPhoto = (dishId: string, photoUri: string) => {
     setCustomDishPhotos((prev) => ({ ...prev, [dishId]: photoUri }));
     dbSetDishPhoto(dishId, photoUri).catch(() => {});
@@ -137,6 +156,9 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
         favoriteRestaurantIds,
         ateMemories,
         gfSafeOnly,
+        darkMode,
+        colors,
+        shadows,
         customDishPhotos,
         isLoaded,
         isRestaurantFavorite,
@@ -145,6 +167,7 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
         toggleFavoriteMemory,
         deleteAteMemory,
         toggleGfSafeOnly,
+        toggleDarkMode,
         setDishPhoto,
         addCustomRestaurant,
         addCustomDish,

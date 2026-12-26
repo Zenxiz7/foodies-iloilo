@@ -13,6 +13,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../theme/colors';
+import { useFoodies } from '../context/FoodiesContext';
 
 const MINION_PULL_IMG = require('../../assets/minions/minion-pull.png');
 
@@ -393,6 +394,7 @@ export const HeartButton: React.FC<HeartButtonProps> = ({
   size = 22,
 }) => {
   const { triggerPull } = useMinionPull();
+  const { colors } = useFoodies();
   const pop = useRef(new Animated.Value(1)).current;
 
   const handlePress = () => {
@@ -429,9 +431,9 @@ export const HeartButton: React.FC<HeartButtonProps> = ({
         borderRadius: (size + 16) / 2,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: isFavorite ? Colors.heartBg : Colors.bgElevated,
-        borderWidth: 1.4,
-        borderColor: isFavorite ? 'rgba(244, 99, 141, 0.48)' : Colors.goggleSilver,
+        backgroundColor: isFavorite ? colors.heartBg : colors.bgElevated,
+        borderWidth: 1.2,
+        borderColor: isFavorite ? colors.spicyBorder : colors.neonYellowBorder,
       }}
       accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
     >
@@ -439,7 +441,7 @@ export const HeartButton: React.FC<HeartButtonProps> = ({
         <Ionicons
           name={isFavorite ? 'heart' : 'heart-outline'}
           size={size}
-          color={isFavorite ? Colors.heart : Colors.textSecondary}
+          color={isFavorite ? colors.heart : colors.textSecondary}
         />
       </Animated.View>
     </Pressable>

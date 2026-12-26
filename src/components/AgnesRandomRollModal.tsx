@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
@@ -14,7 +14,8 @@ import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { Restaurant } from '../types';
 import { getCategoryMeta } from '../data';
-import { Colors, Shadows } from '../theme/colors';
+import { ThemeColors, getShadows } from '../theme/colors';
+import { useFoodies } from '../context/FoodiesContext';
 import { SpringButton } from './AnimatedPrimitives';
 import { itemHasShrimp } from './SpiceBadge';
 
@@ -38,6 +39,9 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
   onClose,
   onSelectRestaurant,
 }) => {
+  const { colors, shadows } = useFoodies();
+  const styles = useMemo(() => createStyles(colors, shadows), [colors, shadows]);
+
   const [rolling, setRolling] = useState(false);
   const [previewName, setPreviewName] = useState('');
   const [winner, setWinner] = useState<Restaurant | null>(null);
@@ -59,7 +63,6 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
     setWinner(null);
     resultPop.setValue(0);
 
-    // Pick final winner (avoid immediate repeat if pool has 2+ spots)
     let candidates = pool;
     if (pool.length > 1 && lastWinnerIdRef.current) {
       candidates = pool.filter((r) => r.id !== lastWinnerIdRef.current);
@@ -67,7 +70,6 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
     const chosen = candidates[Math.floor(Math.random() * candidates.length)];
     lastWinnerIdRef.current = chosen.id;
 
-    // Cute excited hop for Agnes during roll
     agnesBounce.setValue(0);
     Animated.sequence([
       Animated.timing(agnesBounce, {
@@ -96,7 +98,6 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
       }),
     ]).start();
 
-    // Decelerating slot-machine tick delays (total ~820ms)
     const tickDelays = [50, 105, 165, 235, 315, 410, 520, 650];
     tickDelays.forEach((delay) => {
       const t = setTimeout(() => {
@@ -116,7 +117,6 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
       if (Platform.OS !== 'web') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       }
-      // Joyful reveal pop!
       Animated.parallel([
         Animated.spring(resultPop, {
           toValue: 1,
@@ -174,17 +174,17 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
         <View style={styles.card}>
           {/* Top Bar */}
           <LinearGradient
-            colors={['#FFE34E', '#FFF3B0']}
+            colors={[colors.bannerGradStart, colors.bannerGradEnd]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.topHeader}
           >
             <View style={styles.scopeBadge}>
-              <Ionicons name="dice" size={14} color={Colors.textOnYellow} />
+              <Ionicons name="dice" size={14} color={colors.textOnYellow} />
               <Text style={styles.scopeBadgeText}>{scopeLabel} Random Roll</Text>
             </View>
             <SpringButton onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={18} color={Colors.textPrimary} />
+              <Ionicons name="close" size={18} color={colors.textPrimary} />
             </SpringButton>
           </LinearGradient>
 
@@ -203,7 +203,7 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
                 <View style={styles.speechTail} />
                 {rolling ? (
                   <View style={styles.rollingQuoteRow}>
-                    <Ionicons name="sparkles" size={15} color={Colors.neonYellowSoft} />
+                    <Ionicons name="sparkles" size={15} color={colors.neonYellowSoft} />
                     <Text style={styles.rollingQuoteText}>
                       Picking your Iloilo spot...
                     </Text>
@@ -249,7 +249,7 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
             >
               <View style={styles.winnerMetaRow}>
                 <View style={styles.winnerLocPill}>
-                  <Ionicons name="location" size={11} color={Colors.neonYellowSoft} />
+                  <Ionicons name="location" size={11} color={colors.neonYellowSoft} />
                   <Text style={styles.winnerLocText}>
                     {catMeta ? `${catMeta.title} • ` : ''}
                     {winner.district}
@@ -276,7 +276,7 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
                   <View style={styles.alertsRow}>
                     {spicyCount > 0 ? (
                       <View style={styles.spicyCountBadge}>
-                        <Ionicons name="flame" size={12} color={Colors.spicy} />
+                        <Ionicons name="flame" size={12} color={colors.spicy} />
                         <Text style={styles.spicyCountText}>
                           {spicyCount} Spicy
                         </Text>
@@ -303,7 +303,7 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
               pullSide="left"
               style={[styles.rerollBtn, rolling && styles.btnDisabled]}
             >
-              <Ionicons name="dice" size={16} color={Colors.textPrimary} />
+              <Ionicons name="dice" size={16} color={colors.textPrimary} />
               <Text style={styles.rerollBtnText}>Roll Again</Text>
             </SpringButton>
 
@@ -319,7 +319,7 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
               style={[styles.goBtn, (rolling || !winner) && styles.btnDisabled]}
             >
               <Text style={styles.goBtnText}>View Menu</Text>
-              <Ionicons name="arrow-forward" size={16} color={Colors.textOnYellow} />
+              <Ionicons name="arrow-forward" size={16} color={colors.textOnYellow} />
             </SpringButton>
           </View>
         </View>
@@ -328,281 +328,282 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(26, 23, 13, 0.56)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
-    overflow: 'hidden',
-    borderWidth: 2,
-    borderColor: Colors.neonYellowBorder,
-    ...Shadows.neonSoft,
-  },
-  topHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 13,
-  },
-  scopeBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.neonYellow,
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-    borderRadius: 999,
-  },
-  scopeBadgeText: {
-    color: Colors.textOnYellow,
-    fontSize: 12,
-    fontWeight: '900',
-  },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.85)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  agnesStage: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 10,
-    gap: 10,
-    backgroundColor: '#FFFDF4',
-  },
-  agnesImg: {
-    width: 82,
-    height: 152,
-  },
-  speechCol: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  speechBubble: {
-    backgroundColor: '#FFF6BF',
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderWidth: 1.6,
-    borderColor: Colors.neonYellowBorder,
-    position: 'relative',
-  },
-  speechTail: {
-    position: 'absolute',
-    left: -7,
-    top: '45%',
-    width: 12,
-    height: 12,
-    backgroundColor: '#FFF6BF',
-    borderLeftWidth: 1.6,
-    borderBottomWidth: 1.6,
-    borderColor: Colors.neonYellowBorder,
-    transform: [{ rotate: '45deg' }],
-  },
-  rollingQuoteRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  rollingQuoteText: {
-    color: Colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  agnesQuoteText: {
-    color: Colors.textPrimary,
-    fontSize: 16.5,
-    fontWeight: '900',
-    lineHeight: 22,
-  },
-  agnesSubHint: {
-    color: Colors.neonYellowSoft,
-    fontSize: 11.5,
-    fontWeight: '700',
-    marginTop: 4,
-  },
-  reelBox: {
-    marginHorizontal: 16,
-    marginVertical: 12,
-    padding: 18,
-    borderRadius: 20,
-    backgroundColor: '#FFFBE6',
-    borderWidth: 1.5,
-    borderColor: Colors.neonYellowBorder,
-    alignItems: 'center',
-    gap: 6,
-  },
-  reelLabel: {
-    color: Colors.neonYellowSoft,
-    fontSize: 10.5,
-    fontWeight: '800',
-    letterSpacing: 1,
-  },
-  reelName: {
-    color: Colors.textPrimary,
-    fontSize: 19,
-    fontWeight: '900',
-  },
-  winnerCard: {
-    marginHorizontal: 16,
-    marginVertical: 10,
-    padding: 15,
-    borderRadius: 20,
-    backgroundColor: '#FFFDF5',
-    borderWidth: 1.6,
-    borderColor: Colors.neonYellowBorder,
-    gap: 6,
-  },
-  winnerMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  winnerLocPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.neonYellowDim,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  winnerLocText: {
-    color: Colors.neonYellowSoft,
-    fontSize: 11,
-    fontWeight: '800',
-  },
-  winnerTier: {
-    color: Colors.neonYellowSoft,
-    fontSize: 12.5,
-    fontWeight: '900',
-  },
-  winnerName: {
-    color: Colors.textPrimary,
-    fontSize: 20,
-    fontWeight: '900',
-    letterSpacing: -0.3,
-  },
-  winnerTagline: {
-    color: Colors.textSecondary,
-    fontSize: 12.5,
-    lineHeight: 17,
-  },
-  winnerFooter: {
-    marginTop: 6,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  bestLabel: {
-    color: Colors.neonYellowSoft,
-    fontSize: 9.5,
-    fontWeight: '800',
-    letterSpacing: 0.6,
-  },
-  bestName: {
-    color: Colors.textPrimary,
-    fontSize: 12.5,
-    fontWeight: '800',
-    marginTop: 2,
-  },
-  alertsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  spicyCountBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: Colors.spicyBg,
-    borderWidth: 1,
-    borderColor: Colors.spicyBorder,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  spicyCountText: {
-    color: Colors.spicy,
-    fontSize: 10.5,
-    fontWeight: '800',
-  },
-  shrimpCountBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFF0E6',
-    borderWidth: 1,
-    borderColor: 'rgba(234, 88, 12, 0.38)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  shrimpCountText: {
-    color: '#C2410C',
-    fontSize: 10.5,
-    fontWeight: '800',
-  },
-  actionsRow: {
-    flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingTop: 6,
-    paddingBottom: 16,
-  },
-  rerollBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: '#FFF6CC',
-    borderWidth: 1.5,
-    borderColor: Colors.neonYellowBorder,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    borderRadius: 16,
-  },
-  rerollBtnText: {
-    color: Colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  goBtn: {
-    flex: 1.15,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: Colors.neonYellow,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    borderRadius: 16,
-    ...Shadows.card,
-  },
-  goBtnText: {
-    color: Colors.textOnYellow,
-    fontSize: 14,
-    fontWeight: '900',
-  },
-  btnDisabled: {
-    opacity: 0.55,
-  },
-});
+const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof getShadows>) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: colors.modalBackdrop,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+    },
+    card: {
+      width: '100%',
+      maxWidth: 400,
+      backgroundColor: colors.bgModal,
+      borderRadius: 26,
+      overflow: 'hidden',
+      borderWidth: 1.6,
+      borderColor: colors.neonYellowBorder,
+      ...shadows.neonSoft,
+    },
+    topHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+      paddingVertical: 13,
+    },
+    scopeBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.neonYellow,
+      paddingHorizontal: 11,
+      paddingVertical: 5,
+      borderRadius: 999,
+    },
+    scopeBadgeText: {
+      color: colors.textOnYellow,
+      fontSize: 12,
+      fontWeight: '900',
+    },
+    closeBtn: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      backgroundColor: colors.closeBtnBg,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    agnesStage: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingTop: 14,
+      paddingBottom: 10,
+      gap: 10,
+      backgroundColor: colors.cardTint,
+    },
+    agnesImg: {
+      width: 82,
+      height: 152,
+    },
+    speechCol: {
+      flex: 1,
+      justifyContent: 'center',
+    },
+    speechBubble: {
+      backgroundColor: colors.bgElevated,
+      borderRadius: 20,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      borderWidth: 1.4,
+      borderColor: colors.neonYellowBorder,
+      position: 'relative',
+    },
+    speechTail: {
+      position: 'absolute',
+      left: -7,
+      top: '45%',
+      width: 12,
+      height: 12,
+      backgroundColor: colors.bgElevated,
+      borderLeftWidth: 1.4,
+      borderBottomWidth: 1.4,
+      borderColor: colors.neonYellowBorder,
+      transform: [{ rotate: '45deg' }],
+    },
+    rollingQuoteRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    rollingQuoteText: {
+      color: colors.textPrimary,
+      fontSize: 14,
+      fontWeight: '800',
+    },
+    agnesQuoteText: {
+      color: colors.textPrimary,
+      fontSize: 16.5,
+      fontWeight: '900',
+      lineHeight: 22,
+    },
+    agnesSubHint: {
+      color: colors.neonYellowSoft,
+      fontSize: 11.5,
+      fontWeight: '700',
+      marginTop: 4,
+    },
+    reelBox: {
+      marginHorizontal: 16,
+      marginVertical: 12,
+      padding: 18,
+      borderRadius: 20,
+      backgroundColor: colors.bgElevated,
+      borderWidth: 1.4,
+      borderColor: colors.neonYellowBorder,
+      alignItems: 'center',
+      gap: 6,
+    },
+    reelLabel: {
+      color: colors.neonYellowSoft,
+      fontSize: 10.5,
+      fontWeight: '800',
+      letterSpacing: 1,
+    },
+    reelName: {
+      color: colors.textPrimary,
+      fontSize: 19,
+      fontWeight: '900',
+    },
+    winnerCard: {
+      marginHorizontal: 16,
+      marginVertical: 10,
+      padding: 15,
+      borderRadius: 20,
+      backgroundColor: colors.cardTint,
+      borderWidth: 1.4,
+      borderColor: colors.neonYellowBorder,
+      gap: 6,
+    },
+    winnerMetaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    winnerLocPill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.neonYellowDim,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 999,
+    },
+    winnerLocText: {
+      color: colors.neonYellowSoft,
+      fontSize: 11,
+      fontWeight: '800',
+    },
+    winnerTier: {
+      color: colors.neonYellowSoft,
+      fontSize: 12.5,
+      fontWeight: '900',
+    },
+    winnerName: {
+      color: colors.textPrimary,
+      fontSize: 20,
+      fontWeight: '900',
+      letterSpacing: -0.3,
+    },
+    winnerTagline: {
+      color: colors.textSecondary,
+      fontSize: 12.5,
+      lineHeight: 17,
+    },
+    winnerFooter: {
+      marginTop: 6,
+      paddingTop: 10,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 8,
+    },
+    bestLabel: {
+      color: colors.neonYellowSoft,
+      fontSize: 9.5,
+      fontWeight: '800',
+      letterSpacing: 0.6,
+    },
+    bestName: {
+      color: colors.textPrimary,
+      fontSize: 12.5,
+      fontWeight: '800',
+      marginTop: 2,
+    },
+    alertsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+    },
+    spicyCountBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.spicyBg,
+      borderWidth: 1,
+      borderColor: colors.spicyBorder,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 999,
+    },
+    spicyCountText: {
+      color: colors.spicy,
+      fontSize: 10.5,
+      fontWeight: '800',
+    },
+    shrimpCountBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.shrimpBg,
+      borderWidth: 1,
+      borderColor: colors.shrimpBorder,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 999,
+    },
+    shrimpCountText: {
+      color: colors.shrimp,
+      fontSize: 10.5,
+      fontWeight: '800',
+    },
+    actionsRow: {
+      flexDirection: 'row',
+      gap: 10,
+      paddingHorizontal: 16,
+      paddingTop: 6,
+      paddingBottom: 16,
+    },
+    rerollBtn: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      backgroundColor: colors.bgElevated,
+      borderWidth: 1.4,
+      borderColor: colors.neonYellowBorder,
+      paddingHorizontal: 14,
+      paddingVertical: 13,
+      borderRadius: 16,
+    },
+    rerollBtnText: {
+      color: colors.textPrimary,
+      fontSize: 14,
+      fontWeight: '800',
+    },
+    goBtn: {
+      flex: 1.15,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      backgroundColor: colors.neonYellow,
+      paddingHorizontal: 14,
+      paddingVertical: 13,
+      borderRadius: 16,
+      ...shadows.card,
+    },
+    goBtnText: {
+      color: colors.textOnYellow,
+      fontSize: 14,
+      fontWeight: '900',
+    },
+    btnDisabled: {
+      opacity: 0.55,
+    },
+  });
