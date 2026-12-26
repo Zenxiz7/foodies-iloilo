@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { CATEGORIES, getCategoryMeta } from '../data';
 import { AddDishModal, AddSpotModal } from '../components/AddSpotDishModal';
 import { AgnesRandomRollModal } from '../components/AgnesRandomRollModal';
+import { SettingsModal } from '../components/SettingsModal';
 import { CategoryId, MenuItem, Restaurant } from '../types';
 import { ThemeColors, getShadows } from '../theme/colors';
 import { useFoodies } from '../context/FoodiesContext';
@@ -61,6 +62,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     toggleGfSafeOnly,
     darkMode,
     toggleDarkMode,
+    greetingSound,
     colors,
     shadows,
     customDishPhotos,
@@ -69,7 +71,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     addCustomDish,
   } = useFoodies();
 
-  const { soundEnabled, toggleSoundEnabled } = useMinionPull();
+  const { playGreeting } = useMinionPull();
   const styles = useMemo(() => createStyles(colors, shadows), [colors, shadows]);
 
   const [homeQuery, setHomeQuery] = useState('');
@@ -77,6 +79,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   const [menuFilter, setMenuFilter] = useState<MenuFilter>('all');
   const [addSpotOpen, setAddSpotOpen] = useState(false);
   const [addDishOpen, setAddDishOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [rollModalState, setRollModalState] = useState<{
     open: boolean;
     pool: Restaurant[];
@@ -717,18 +720,21 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             </View>
 
             <View style={styles.headerActionsRow}>
-              {/* Papoy Sound Toggle */}
+              {/* Dedicated Belo! Voice Button */}
               <SpringButton
-                onPress={toggleSoundEnabled}
-                sound={!soundEnabled}
-                style={[styles.iconSwitchBtn, !soundEnabled && styles.mutedBtn]}
-                accessibilityLabel={soundEnabled ? 'Mute Papoy sound' : 'Enable Papoy sound'}
+                onPress={() => playGreeting()}
+                sound={false}
+                pullSide="left"
+                style={styles.beloBtn}
+                accessibilityLabel="Play Belo Minion greeting"
               >
-                <Ionicons
-                  name={soundEnabled ? 'volume-high-outline' : 'volume-mute-outline'}
-                  size={18}
-                  color={soundEnabled ? colors.neonYellowSoft : colors.textMuted}
-                />
+                <Text style={styles.beloBtnText}>
+                  {greetingSound === 'hello'
+                    ? 'Hello!'
+                    : greetingSound === 'belooooo'
+                    ? 'BELOOO!'
+                    : 'Belo!'}
+                </Text>
               </SpringButton>
 
               {/* Dark Mode Toggle */}
@@ -744,16 +750,16 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 />
               </SpringButton>
 
-              {/* Non-Spicy Mode Toggle (icon only) */}
+              {/* Settings Button (Choose Hello / Bello / BELOOOOO + preferences) */}
               <SpringButton
-                onPress={toggleGfSafeOnly}
-                style={[styles.iconSwitchBtn, gfSafeOnly && styles.gfSwitchBtnActive]}
-                accessibilityLabel={gfSafeOnly ? 'Non-spicy filter on' : 'Toggle non-spicy filter'}
+                onPress={() => setSettingsOpen(true)}
+                style={styles.iconSwitchBtn}
+                accessibilityLabel="Open Foodies settings"
               >
                 <Ionicons
-                  name={gfSafeOnly ? 'shield-checkmark' : 'flame-outline'}
+                  name="settings-outline"
                   size={18}
-                  color={gfSafeOnly ? colors.gfSafe : colors.neonYellowSoft}
+                  color={colors.neonYellowSoft}
                 />
               </SpringButton>
             </View>
@@ -909,6 +915,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           openRestaurant(picked);
         }}
       />
+
+      <SettingsModal
+        visible={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+      />
     </TransitionScreen>
   );
 };
@@ -986,7 +997,22 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof getShadows
     headerActionsRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 8,
+      gap: 7,
+    },
+    beloBtn: {
+      height: 38,
+      paddingHorizontal: 12,
+      borderRadius: 13,
+      backgroundColor: colors.neonYellow,
+      alignItems: 'center',
+      justifyContent: 'center',
+      ...shadows.card,
+    },
+    beloBtnText: {
+      color: colors.textOnYellow,
+      fontSize: 12,
+      fontWeight: '900',
+      letterSpacing: 0.2,
     },
     iconSwitchBtn: {
       width: 38,

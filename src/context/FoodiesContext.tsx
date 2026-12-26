@@ -8,12 +8,13 @@ import {
   dbSetDarkMode,
   dbSetDishPhoto,
   dbSetGfSafeOnly,
+  dbSetGreetingSound,
   dbToggleFavoriteMemory,
   dbToggleFavoriteRestaurant,
   initDatabase,
 } from '../db/database';
 import { DarkColors, getShadows, LightColors, ThemeColors } from '../theme/colors';
-import { AteMemory, MenuItem, Restaurant } from '../types';
+import { AteMemory, GreetingSound, MenuItem, Restaurant } from '../types';
 
 interface FoodiesContextValue {
   restaurants: Restaurant[];
@@ -21,6 +22,7 @@ interface FoodiesContextValue {
   ateMemories: AteMemory[];
   gfSafeOnly: boolean;
   darkMode: boolean;
+  greetingSound: GreetingSound;
   colors: ThemeColors;
   shadows: ReturnType<typeof getShadows>;
   customDishPhotos: Record<string, string>;
@@ -32,6 +34,7 @@ interface FoodiesContextValue {
   deleteAteMemory: (id: string) => void;
   toggleGfSafeOnly: () => void;
   toggleDarkMode: () => void;
+  setGreetingSound: (sound: GreetingSound) => void;
   setDishPhoto: (dishId: string, photoUri: string) => void;
   addCustomRestaurant: (resto: Restaurant) => void;
   addCustomDish: (restaurantId: string, item: MenuItem) => void;
@@ -47,6 +50,7 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
   const [ateMemories, setAteMemories] = useState<AteMemory[]>([]);
   const [gfSafeOnly, setGfSafeOnly] = useState<boolean>(false);
   const [darkMode, setDarkMode] = useState<boolean>(false);
+  const [greetingSound, setGreetingSoundState] = useState<GreetingSound>('hello');
   const [customDishPhotos, setCustomDishPhotos] = useState<Record<string, string>>({});
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
@@ -64,6 +68,7 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
         setCustomDishPhotos(state.customDishPhotos);
         setGfSafeOnly(state.gfSafeOnly);
         setDarkMode(state.darkMode);
+        setGreetingSoundState(state.greetingSound);
       })
       .catch(() => {
         // Fallback silently to bundled catalog
@@ -130,6 +135,11 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   };
 
+  const setGreetingSound = (sound: GreetingSound) => {
+    setGreetingSoundState(sound);
+    dbSetGreetingSound(sound).catch(() => {});
+  };
+
   const setDishPhoto = (dishId: string, photoUri: string) => {
     setCustomDishPhotos((prev) => ({ ...prev, [dishId]: photoUri }));
     dbSetDishPhoto(dishId, photoUri).catch(() => {});
@@ -157,6 +167,7 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
         ateMemories,
         gfSafeOnly,
         darkMode,
+        greetingSound,
         colors,
         shadows,
         customDishPhotos,
@@ -168,6 +179,7 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
         deleteAteMemory,
         toggleGfSafeOnly,
         toggleDarkMode,
+        setGreetingSound,
         setDishPhoto,
         addCustomRestaurant,
         addCustomDish,

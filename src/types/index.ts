@@ -59,3 +59,5 @@ export interface AteMemory {
 }
 
 export type MainTab = 'explore' | 'ate' | 'favorites';
+
+export type GreetingSound = 'hello' | 'bello' | 'belooooo';

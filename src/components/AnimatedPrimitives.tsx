@@ -15,10 +15,14 @@ import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../theme/colors';
 import { useFoodies } from '../context/FoodiesContext';
+import { GreetingSound } from '../types';
 
 const MINION_PULL_IMG = require('../../assets/minions/minion-pull.png');
 const PAPOY_CLICK_SOUND = require('../../assets/sounds/papoy.mp3');
 const PAPOY_YAY_SOUND = require('../../assets/sounds/papoy-yay.mp3');
+const GREET_HELLO_SOUND = require('../../assets/sounds/minion-hello.mp3');
+const GREET_BELLO_SOUND = require('../../assets/sounds/minion-bello.mp3');
+const GREET_BELOOOOO_SOUND = require('../../assets/sounds/minion-belooooo.mp3');
 
 type PullSide = 'right' | 'left';
 type PapoyVariant = 'click' | 'yay';
@@ -26,6 +30,7 @@ type PapoyVariant = 'click' | 'yay';
 interface MinionPullContextValue {
   triggerPull: (side?: PullSide) => void;
   playPapoy: (variant?: PapoyVariant) => void;
+  playGreeting: (overrideSound?: GreetingSound) => void;
   soundEnabled: boolean;
   toggleSoundEnabled: () => void;
 }
@@ -33,6 +38,7 @@ interface MinionPullContextValue {
 const MinionPullContext = createContext<MinionPullContextValue>({
   triggerPull: () => {},
   playPapoy: () => {},
+  playGreeting: () => {},
   soundEnabled: true,
   toggleSoundEnabled: () => {},
 });
@@ -47,15 +53,25 @@ export const useMinionPull = () => useContext(MinionPullContext);
 export const MinionPullProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const { greetingSound, isLoaded } = useFoodies();
   const pullAnim = useRef(new Animated.Value(0)).current; // 0 = hidden, 1 = popped in & grabbing, 1.35 = tugging!
   const sideRef = useRef<PullSide>('right');
   const [side, setSide] = React.useState<PullSide>('right');
   const [soundEnabled, setSoundEnabled] = React.useState<boolean>(true);
   const soundEnabledRef = useRef<boolean>(true);
+  const greetingSoundRef = useRef<GreetingSound>(greetingSound);
+  const hasPlayedLaunchRef = useRef<boolean>(false);
   const activeAnim = useRef<Animated.CompositeAnimation | null>(null);
 
   const clickPlayer = useAudioPlayer(PAPOY_CLICK_SOUND);
   const yayPlayer = useAudioPlayer(PAPOY_YAY_SOUND);
+  const helloPlayer = useAudioPlayer(GREET_HELLO_SOUND);
+  const belloPlayer = useAudioPlayer(GREET_BELLO_SOUND);
+  const beloooooPlayer = useAudioPlayer(GREET_BELOOOOO_SOUND);
+
+  useEffect(() => {
+    greetingSoundRef.current = greetingSound;
+  }, [greetingSound]);
 
   useEffect(() => {
     if (Platform.OS !== 'web') {
@@ -71,30 +87,57 @@ export const MinionPullProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   }, []);
 
+  const playSafe = useCallback((player: ReturnType<typeof useAudioPlayer> | null) => {
+    if (!player) return;
+    try {
+      player
+        .seekTo(0)
+        .then(() => {
+          try {
+            player.play();
+          } catch {}
+        })
+        .catch(() => {
+          try {
+            player.play();
+          } catch {}
+        });
+    } catch {
+      // Ignore audio errors on restricted environments
+    }
+  }, []);
+
   const playPapoy = useCallback(
     (variant: PapoyVariant = 'click') => {
       if (!soundEnabledRef.current) return;
-      const player = variant === 'yay' ? yayPlayer : clickPlayer;
-      if (!player) return;
-      try {
-        player
-          .seekTo(0)
-          .then(() => {
-            try {
-              player.play();
-            } catch {}
-          })
-          .catch(() => {
-            try {
-              player.play();
-            } catch {}
-          });
-      } catch {
-        // Ignore audio errors on restricted environments
-      }
+      playSafe(variant === 'yay' ? yayPlayer : clickPlayer);
     },
-    [clickPlayer, yayPlayer]
+    [clickPlayer, yayPlayer, playSafe]
   );
+
+  const playGreeting = useCallback(
+    (overrideSound?: GreetingSound) => {
+      const target = overrideSound ?? greetingSoundRef.current;
+      const player =
+        target === 'bello'
+          ? belloPlayer
+          : target === 'belooooo'
+          ? beloooooPlayer
+          : helloPlayer;
+      playSafe(player);
+    },
+    [helloPlayer, belloPlayer, beloooooPlayer, playSafe]
+  );
+
+  // Play the user's selected Minion greeting once when opening the app!
+  useEffect(() => {
+    if (!isLoaded || hasPlayedLaunchRef.current) return;
+    hasPlayedLaunchRef.current = true;
+    const t = setTimeout(() => {
+      playGreeting(greetingSoundRef.current);
+    }, 320);
+    return () => clearTimeout(t);
+  }, [isLoaded, playGreeting]);
 
   const triggerPull = useCallback(
     (preferredSide?: PullSide) => {
@@ -167,7 +210,7 @@ export const MinionPullProvider: React.FC<{ children: React.ReactNode }> = ({
 
   return (
     <MinionPullContext.Provider
-      value={{ triggerPull, playPapoy, soundEnabled, toggleSoundEnabled }}
+      value={{ triggerPull, playPapoy, playGreeting, soundEnabled, toggleSoundEnabled }}
     >
       <View style={{ flex: 1 }}>
         {children}
