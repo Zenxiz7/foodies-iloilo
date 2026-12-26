@@ -1,0 +1,109 @@
+name: Build Foodies! Mobile Apps (iOS .ipa & Android .apk)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-ios-ipa:
+    name: Build iOS Unsigned .ipa (for Sideloadly / AltStore)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate native iOS project (Expo Prebuild)
+        run: |
+          npx expo prebuild --platform ios --non-interactive
+          if [ ! -d "ios/Pods" ]; then
+            cd ios && pod install
+          fi
+
+      - name: Build unsigned iOS Release .app
+        run: |
+          WORKSPACE=$(find ios -maxdepth 1 -name "*.xcworkspace" | head -n 1)
+          SCHEME=$(xcodebuild -list -workspace "$WORKSPACE" -json | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.workspace.schemes[0]);")
+          echo "Building workspace=$WORKSPACE scheme=$SCHEME"
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ios/build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package Foodies-iOS.ipa
+        run: |
+          APP_PATH=$(find ios/build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "Packaging $APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qr Foodies-iOS.ipa Payload
+          ls -lh Foodies-iOS.ipa
+
+      - name: Upload Foodies-iOS.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Foodies-iOS-ipa
+          path: Foodies-iOS.ipa
+          retention-days: 30
+
+  build-android-apk:
+    name: Build Android .apk
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate native Android project (Expo Prebuild)
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Build Release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Rename APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Foodies-Android.apk
+          ls -lh Foodies-Android.apk
+
+      - name: Upload Foodies-Android.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Foodies-Android-apk
+          path: Foodies-Android.apk
+          retention-days: 30
