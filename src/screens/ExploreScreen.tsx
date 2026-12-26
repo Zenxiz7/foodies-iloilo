@@ -256,7 +256,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         >
           {/* Hero Info Card */}
           <LinearGradient
-            colors={['#FFFFFF', '#FFF8D6']}
+            colors={['#FFE96E', '#FFF6BE']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.restoHeroCard}
@@ -465,9 +465,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.catListContent}
         >
-          {/* Cream-Yellow Category Banner */}
+          {/* Yellow-Focused Category Banner */}
           <LinearGradient
-            colors={['#FFFFFF', '#FFF8D6']}
+            colors={['#FFE96E', '#FFF6BE']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.catBanner}
@@ -609,9 +609,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           </SpringButton>
         </View>
 
-        {/* Warm Cream-White & Soft Banana-Yellow Hero Card */}
+        {/* Sunny Yellow-Focused Hero Card */}
         <LinearGradient
-          colors={['#FFFDF2', '#FFF4B8']}
+          colors={['#FFE863', '#F5D633']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.sistersCard}
@@ -815,10 +815,10 @@ const styles = StyleSheet.create({
   denimPocketInner: {
     borderRadius: 20,
     padding: 12,
-    borderWidth: 1.3,
+    borderWidth: 1.4,
     borderStyle: 'dashed',
     borderColor: Colors.denimStitch,
-    backgroundColor: 'rgba(255, 255, 255, 0.62)',
+    backgroundColor: 'rgba(255, 253, 242, 0.84)',
   },
   sistersBadgeRow: {
     flexDirection: 'row',
@@ -917,8 +917,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bgCard,
     borderRadius: 22,
     padding: 15,
-    borderWidth: 1.4,
-    borderColor: Colors.goggleSilver,
+    borderWidth: 1.6,
+    borderColor: Colors.neonYellowBorder,
     minHeight: 168,
     justifyContent: 'space-between',
     ...Shadows.card,

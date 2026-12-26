@@ -1,74 +1,74 @@
 export const Colors = {
-  // Fresh Warm Cream-White & Soft Butter-Yellow boutique palette (zero blue!)
-  bg: '#FAF8F0',
-  bgElevated: '#F4F0DE',
-  bgCard: '#FFFFFF',
-  bgCardHover: '#FFFBE6',
-  bgModal: '#FFFDF5',
+  // Sunny, warm Yellow-focused canvas paired with crisp cream-white cards (not blinding!)
+  bg: '#FBF0A8',
+  bgElevated: '#FFF9D6',
+  bgCard: '#FFFDF4',
+  bgCardHover: '#FFF7C2',
+  bgModal: '#FFFBE2',
 
-  // Soft Banana-Yellow Neon — sunny, vibrant, NOT blindingly bright
-  neonYellow: '#F2DC4E',
-  neonYellowBright: '#FAEB7A',
-  neonYellowSoft: '#A6890C', // High-contrast honey-gold for text/icons on white cards
-  neonYellowDim: 'rgba(242, 220, 78, 0.24)',
-  neonYellowBorder: 'rgba(204, 174, 34, 0.42)',
-  neonYellowGlow: 'rgba(242, 220, 78, 0.35)',
-  neonYellowDeep: '#FFF4B8',
+  // Vibrant Soft Neon-Banana Yellow accents
+  neonYellow: '#F6D938',
+  neonYellowBright: '#FFE85E',
+  neonYellowSoft: '#967600', // Deep rich honey-gold for high-contrast yellow labels
+  neonYellowDim: '#FFF2A6',
+  neonYellowBorder: 'rgba(196, 160, 10, 0.55)',
+  neonYellowGlow: 'rgba(246, 217, 56, 0.48)',
+  neonYellowDeep: '#F8E36C',
 
-  // Warm Golden Stitch & Champagne-Silver Goggle accents
-  denimStitch: 'rgba(184, 152, 24, 0.44)',
-  denimSoft: '#FFF6C8',
-  goggleSilver: 'rgba(196, 178, 96, 0.45)',
+  // Sunny Stitch & Goggle accents
+  denimStitch: 'rgba(176, 138, 0, 0.52)',
+  denimSoft: '#F9E154',
+  goggleSilver: 'rgba(186, 152, 18, 0.48)',
   timBear: '#B87645',
 
   // Soft complementary accents
   margoTeal: '#1E8A96',
   margoPlum: '#A1466E',
   edithPink: '#D94B8C',
-  edithStripe: '#C94480',
+  edithStripe: '#B83D74',
   agnesLavender: '#7C5CE0',
   agnesPeach: '#D97B38',
 
-  // Crisp high-contrast warm espresso ink text on light surfaces
-  textPrimary: '#1C1A12',
-  textSecondary: '#58523F',
-  textMuted: '#8B846E',
-  textOnYellow: '#1C1A12',
+  // Crisp espresso-ink text for effortless contrast on yellow & white
+  textPrimary: '#1A170D',
+  textSecondary: '#4E472D',
+  textMuted: '#7D7452',
+  textOnYellow: '#1A170D',
 
   // Borders & Dividers
-  border: 'rgba(140, 126, 72, 0.16)',
-  borderLight: 'rgba(140, 126, 72, 0.26)',
+  border: 'rgba(156, 128, 16, 0.22)',
+  borderLight: 'rgba(156, 128, 16, 0.36)',
 
-  // High-contrast Spicy / Non-Spicy badges on light cards
+  // High-contrast Spicy / Non-Spicy badges
   gfSafe: '#15803D',
-  gfSafeBg: '#E6F9EE',
-  gfSafeBorder: 'rgba(21, 128, 61, 0.30)',
+  gfSafeBg: '#E3F8EC',
+  gfSafeBorder: 'rgba(21, 128, 61, 0.35)',
 
   mildSpice: '#B45309',
-  mildSpiceBg: '#FEF3C7',
-  mildSpiceBorder: 'rgba(180, 83, 9, 0.32)',
+  mildSpiceBg: '#FEF0C7',
+  mildSpiceBorder: 'rgba(180, 83, 9, 0.36)',
 
   spicy: '#BE123C',
-  spicyBg: '#FFE4E8',
-  spicyBorder: 'rgba(190, 18, 60, 0.32)',
+  spicyBg: '#FFE2E7',
+  spicyBorder: 'rgba(190, 18, 60, 0.36)',
 
   // Heart / Favorite
   heart: '#E11D62',
-  heartBg: '#FFE4EE',
+  heartBg: '#FFE2EC',
 };
 
 export const Shadows = {
   neonSoft: {
-    shadowColor: '#B89B14',
+    shadowColor: '#9C7D00',
     shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.16,
+    shadowOpacity: 0.18,
     shadowRadius: 10,
     elevation: 4,
   },
   card: {
-    shadowColor: '#6E6024',
+    shadowColor: '#7A6300',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.10,
+    shadowOpacity: 0.12,
     shadowRadius: 6,
     elevation: 2,
   },

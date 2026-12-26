@@ -83,20 +83,20 @@ export const MinionBadge: React.FC<{ size?: number }> = React.memo(({ size = 46 
  * inside a soft banana-cream ambient halo on midnight denim!
  */
 export const ThreeSistersBanner: React.FC = React.memo(() => {
-  const enterAnim = useRef(new Animated.Value(0)).current;
+  const enterAnim = useRef(new Animated.Value(0.85)).current;
 
   useEffect(() => {
     Animated.timing(enterAnim, {
       toValue: 1,
-      duration: 320,
+      duration: 240,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
   }, [enterAnim]);
 
   const translateY = enterAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [10, 0],
+    inputRange: [0.85, 1],
+    outputRange: [6, 0],
   });
 
   return (
