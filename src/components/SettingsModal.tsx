@@ -30,20 +30,20 @@ const GREETING_OPTIONS: {
   {
     id: 'hello',
     title: 'Hello',
-    quote: '“Huh? Oh! Hello!”',
-    subtitle: 'Classic curious Minion greeting on app open',
+    quote: '“Hello!”',
+    subtitle: '1st Minion greeting from the clip',
   },
   {
     id: 'bello',
     title: 'Bello',
     quote: '“Bello!”',
-    subtitle: 'Cheerful Minionese hello every time',
+    subtitle: '2nd Minion greeting from the clip',
   },
   {
     id: 'belooooo',
     title: 'BELOOOOO',
-    quote: '“BELOOOOO!!”',
-    subtitle: 'Loud echoing Minion shout for extra energy',
+    quote: '“Beloooo!”',
+    subtitle: '3rd Minion drawn-out Beloooo from the clip',
   },
 ];
 
