@@ -184,6 +184,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
+    paddingHorizontal: 12,
     paddingVertical: 12,
     borderRadius: 22,
   },

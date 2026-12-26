@@ -242,6 +242,50 @@ export const SpringButton: React.FC<SpringButtonProps> = ({
     onPress?.();
   };
 
+  const flat = StyleSheet.flatten(style) ?? {};
+  const {
+    flex,
+    flexGrow,
+    flexShrink,
+    flexBasis,
+    width,
+    minWidth,
+    maxWidth,
+    alignSelf,
+    margin,
+    marginTop,
+    marginBottom,
+    marginLeft,
+    marginRight,
+    marginHorizontal,
+    marginVertical,
+    ...innerStyle
+  } = flat;
+
+  const hasFlexOrWidth =
+    flex !== undefined ||
+    flexGrow !== undefined ||
+    flexBasis !== undefined ||
+    width !== undefined;
+
+  const pressableStyle: ViewStyle = {
+    ...(flex !== undefined ? { flex } : {}),
+    ...(flexGrow !== undefined ? { flexGrow } : {}),
+    ...(flexShrink !== undefined ? { flexShrink } : {}),
+    ...(flexBasis !== undefined ? { flexBasis } : {}),
+    ...(width !== undefined ? { width } : {}),
+    ...(minWidth !== undefined ? { minWidth } : {}),
+    ...(maxWidth !== undefined ? { maxWidth } : {}),
+    ...(alignSelf !== undefined ? { alignSelf } : {}),
+    ...(margin !== undefined ? { margin } : {}),
+    ...(marginTop !== undefined ? { marginTop } : {}),
+    ...(marginBottom !== undefined ? { marginBottom } : {}),
+    ...(marginLeft !== undefined ? { marginLeft } : {}),
+    ...(marginRight !== undefined ? { marginRight } : {}),
+    ...(marginHorizontal !== undefined ? { marginHorizontal } : {}),
+    ...(marginVertical !== undefined ? { marginVertical } : {}),
+  };
+
   return (
     <Pressable
       onPress={handlePress}
@@ -249,10 +293,13 @@ export const SpringButton: React.FC<SpringButtonProps> = ({
       onPressOut={handlePressOut}
       disabled={disabled}
       accessibilityLabel={accessibilityLabel}
+      style={pressableStyle}
     >
       <Animated.View
         style={[
-          style,
+          innerStyle,
+          hasFlexOrWidth && { width: '100%' },
+          flex !== undefined && { flex: 1 },
           {
             transform: [{ translateX: tugX }, { scale }],
             opacity,
