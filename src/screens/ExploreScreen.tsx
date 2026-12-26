@@ -195,7 +195,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     onPress={() => openRealPhotosSearch(activeRestaurant.name, item.name)}
                     style={styles.dishMiniBtn}
                   >
-                    <Ionicons name="search" size={12} color={Colors.neonYellow} />
+                    <Ionicons name="search" size={12} color={Colors.neonYellowSoft} />
                     <Text style={styles.dishMiniBtnText}>See Real Photo</Text>
                   </SpringButton>
                   <SpringButton
@@ -230,7 +230,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             pullSide="left"
             style={styles.backBtn}
           >
-            <Ionicons name="chevron-back" size={22} color={Colors.neonYellow} />
+            <Ionicons name="chevron-back" size={22} color={Colors.textPrimary} />
             <Text style={styles.backBtnText}>Back</Text>
           </SpringButton>
 
@@ -256,14 +256,14 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         >
           {/* Hero Info Card */}
           <LinearGradient
-            colors={['#202B48', '#151D33']}
+            colors={['#FFFFFF', '#FFF8D6']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.restoHeroCard}
           >
             <View style={styles.restoHeroTop}>
               <View style={styles.districtTag}>
-                <Ionicons name="location" size={12} color={Colors.neonYellow} />
+                <Ionicons name="location" size={12} color={Colors.neonYellowSoft} />
                 <Text style={styles.districtTagText}>
                   {activeRestaurant.district} • Iloilo
                 </Text>
@@ -301,7 +301,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           {bestSellers.length > 0 && (
             <View style={styles.sectionBlock}>
               <View style={styles.sectionHeaderRow}>
-                <Ionicons name="sparkles" size={18} color={Colors.neonYellow} />
+                <Ionicons name="sparkles" size={18} color={Colors.neonYellowSoft} />
                 <Text style={styles.sectionTitle}>Best Sellers</Text>
               </View>
               <ScrollView
@@ -344,7 +344,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                             onPress={() => openRealPhotosSearch(activeRestaurant.name, bs.name)}
                             style={styles.bestPhotoBtn}
                           >
-                            <Ionicons name="images-outline" size={13} color={Colors.neonYellow} />
+                            <Ionicons name="images-outline" size={13} color={Colors.neonYellowSoft} />
                           </SpringButton>
                         </View>
                       </View>
@@ -359,7 +359,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           <View style={styles.sectionBlock}>
             <View style={[styles.sectionHeaderRow, { justifyContent: 'space-between' }]}>
               <View style={styles.sectionHeaderRow}>
-                <Ionicons name="restaurant" size={18} color={Colors.neonYellow} />
+                <Ionicons name="restaurant" size={18} color={Colors.neonYellowSoft} />
                 <Text style={styles.sectionTitle}>
                   Full Menu ({activeRestaurant.menu.length} Items)
                 </Text>
@@ -444,7 +444,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             pullSide="left"
             style={styles.backBtn}
           >
-            <Ionicons name="chevron-back" size={22} color={Colors.neonYellow} />
+            <Ionicons name="chevron-back" size={22} color={Colors.textPrimary} />
             <Text style={styles.backBtnText}>Categories</Text>
           </SpringButton>
           <View style={styles.catHeaderRight}>
@@ -465,9 +465,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.catListContent}
         >
-          {/* Denim-styled Category Banner */}
+          {/* Cream-Yellow Category Banner */}
           <LinearGradient
-            colors={['#202B48', '#151D33']}
+            colors={['#FFFFFF', '#FFF8D6']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.catBanner}
@@ -609,9 +609,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           </SpringButton>
         </View>
 
-        {/* Unique Midnight-Denim Minions + Three Sisters Hero Card */}
+        {/* Warm Cream-White & Soft Banana-Yellow Hero Card */}
         <LinearGradient
-          colors={['#202C4A', '#141B2E']}
+          colors={['#FFFDF2', '#FFF4B8']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.sistersCard}
@@ -715,7 +715,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                           <Ionicons
                             name={cat.icon as keyof typeof Ionicons.glyphMap}
                             size={22}
-                            color={Colors.neonYellow}
+                            color={Colors.textPrimary}
                           />
                         </View>
                         <SisterAvatar sister={cat.sister} size={34} />
@@ -768,7 +768,7 @@ const styles = StyleSheet.create({
   brandTitle: {
     fontSize: 30,
     fontWeight: '900',
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     letterSpacing: -0.5,
   },
   iloiloPill: {
@@ -809,16 +809,16 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     padding: 8,
     borderWidth: 1.6,
-    borderColor: Colors.goggleSilver,
+    borderColor: Colors.neonYellowBorder,
     ...Shadows.neonSoft,
   },
   denimPocketInner: {
     borderRadius: 20,
     padding: 12,
-    borderWidth: 1.2,
+    borderWidth: 1.3,
     borderStyle: 'dashed',
     borderColor: Colors.denimStitch,
-    backgroundColor: 'rgba(15, 20, 34, 0.35)',
+    backgroundColor: 'rgba(255, 255, 255, 0.62)',
   },
   sistersBadgeRow: {
     flexDirection: 'row',
@@ -934,8 +934,8 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: 21,
     backgroundColor: Colors.denimSoft,
-    borderWidth: 2,
-    borderColor: Colors.goggleSilver,
+    borderWidth: 1.6,
+    borderColor: Colors.neonYellowBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -957,7 +957,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   catCardCount: {
-    color: Colors.neonYellow,
+    color: Colors.neonYellowSoft,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -1036,7 +1036,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.neonYellowBorder,
   },
   backBtnText: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 13.5,
     fontWeight: '800',
   },
@@ -1049,7 +1049,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.neonYellowBorder,
   },
   countPillText: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -1068,7 +1068,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.neonYellowBorder,
   },
   catBannerTitle: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 22,
     fontWeight: '900',
   },
@@ -1147,7 +1147,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bgElevated,
   },
   bestPreviewLabel: {
-    color: Colors.neonYellow,
+    color: Colors.neonYellowSoft,
     fontSize: 9.5,
     fontWeight: '900',
     letterSpacing: 0.7,
@@ -1231,12 +1231,12 @@ const styles = StyleSheet.create({
     borderColor: Colors.neonYellowBorder,
   },
   districtTagText: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 11.5,
     fontWeight: '800',
   },
   priceTierBadge: {
-    color: Colors.neonYellowBright,
+    color: Colors.neonYellowSoft,
     fontSize: 14,
     fontWeight: '900',
   },
@@ -1269,7 +1269,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(74, 222, 128, 0.09)',
+    backgroundColor: Colors.gfSafeBg,
     borderColor: Colors.gfSafeBorder,
     borderWidth: 1,
     borderRadius: 16,
@@ -1384,7 +1384,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   dishMiniBtnText: {
-    color: Colors.neonYellow,
+    color: Colors.neonYellowSoft,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -1409,8 +1409,8 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
   },
   bestSellerPrice: {
-    color: Colors.neonYellow,
-    fontSize: 12.5,
+    color: Colors.neonYellowSoft,
+    fontSize: 13.5,
     fontWeight: '900',
   },
   bestSellerName: {
@@ -1519,7 +1519,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   priceText: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 13.5,
     fontWeight: '900',
   },

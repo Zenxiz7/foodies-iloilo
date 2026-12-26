@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   title: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 19,
     fontWeight: '800',
   },
@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.neonYellowBorder,
   },
   secondaryPickText: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontWeight: '700',
     fontSize: 13.5,
   },

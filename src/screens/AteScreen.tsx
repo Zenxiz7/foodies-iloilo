@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   title: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 28,
     fontWeight: '900',
   },
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   memoryResto: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 17,
     fontWeight: '800',
     flex: 1,
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   starsMiniText: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 12,
     fontWeight: '800',
   },
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   modalResto: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 19,
     fontWeight: '900',
   },

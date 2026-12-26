@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   title: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 28,
     fontWeight: '900',
   },
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   photoResto: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 13.5,
     fontWeight: '800',
   },

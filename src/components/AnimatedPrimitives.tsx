@@ -382,7 +382,7 @@ export const HeartButton: React.FC<HeartButtonProps> = ({
         borderRadius: (size + 16) / 2,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: isFavorite ? Colors.heartBg : 'rgba(255,255,255,0.06)',
+        backgroundColor: isFavorite ? Colors.heartBg : Colors.bgElevated,
         borderWidth: 1.4,
         borderColor: isFavorite ? 'rgba(244, 99, 141, 0.48)' : Colors.goggleSilver,
       }}

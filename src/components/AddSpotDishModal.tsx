@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   title: {
-    color: Colors.neonYellow,
+    color: Colors.textPrimary,
     fontSize: 19,
     fontWeight: '800',
   },

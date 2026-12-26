@@ -67,7 +67,7 @@ const FoodiesShell: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
       <View style={styles.mainStage}>
         {activeTab === 'explore' && (
@@ -169,11 +169,11 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(20, 27, 45, 0.97)',
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
     borderRadius: 28,
     padding: 6,
-    borderWidth: 1.8,
-    borderColor: Colors.goggleSilver,
+    borderWidth: 1.6,
+    borderColor: Colors.neonYellowBorder,
     justifyContent: 'space-between',
     gap: 6,
     ...Shadows.neonSoft,

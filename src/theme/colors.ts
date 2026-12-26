@@ -1,75 +1,75 @@
 export const Colors = {
-  // Unique Midnight-Denim & Cozy Indigo base (Minions overall-inspired, sleek & NOT cliché!)
-  bg: '#0F1422',
-  bgElevated: '#161D31',
-  bgCard: '#1C253D',
-  bgCardHover: '#24304E',
-  bgModal: '#141B2D',
+  // Fresh Warm Cream-White & Soft Butter-Yellow boutique palette (zero blue!)
+  bg: '#FAF8F0',
+  bgElevated: '#F4F0DE',
+  bgCard: '#FFFFFF',
+  bgCardHover: '#FFFBE6',
+  bgModal: '#FFFDF5',
 
-  // Soft Banana-Cream Neon — warm, buttery, easy on the eyes
-  neonYellow: '#EFE06B',
-  neonYellowBright: '#F6EB92',
-  neonYellowSoft: '#D5C75B',
-  neonYellowDim: 'rgba(239, 224, 107, 0.14)',
-  neonYellowBorder: 'rgba(239, 224, 107, 0.36)',
-  neonYellowGlow: 'rgba(239, 224, 107, 0.22)',
-  neonYellowDeep: '#33311A',
+  // Soft Banana-Yellow Neon — sunny, vibrant, NOT blindingly bright
+  neonYellow: '#F2DC4E',
+  neonYellowBright: '#FAEB7A',
+  neonYellowSoft: '#A6890C', // High-contrast honey-gold for text/icons on white cards
+  neonYellowDim: 'rgba(242, 220, 78, 0.24)',
+  neonYellowBorder: 'rgba(204, 174, 34, 0.42)',
+  neonYellowGlow: 'rgba(242, 220, 78, 0.35)',
+  neonYellowDeep: '#FFF4B8',
 
-  // Subtle Denim Stitch & Goggle-Silver accents
-  denimStitch: 'rgba(125, 166, 232, 0.30)',
-  denimSoft: 'rgba(92, 134, 206, 0.18)',
-  goggleSilver: 'rgba(206, 217, 236, 0.28)',
-  timBear: '#D69A6A',
+  // Warm Golden Stitch & Champagne-Silver Goggle accents
+  denimStitch: 'rgba(184, 152, 24, 0.44)',
+  denimSoft: '#FFF6C8',
+  goggleSilver: 'rgba(196, 178, 96, 0.45)',
+  timBear: '#B87645',
 
   // Soft complementary accents
-  margoTeal: '#67C6D0',
-  margoPlum: '#B55B82',
-  edithPink: '#F07CB5',
-  edithStripe: '#F6A8CE',
-  agnesLavender: '#BCA0FF',
-  agnesPeach: '#FFCA99',
+  margoTeal: '#1E8A96',
+  margoPlum: '#A1466E',
+  edithPink: '#D94B8C',
+  edithStripe: '#C94480',
+  agnesLavender: '#7C5CE0',
+  agnesPeach: '#D97B38',
 
-  // Text hierarchy
-  textPrimary: '#F7F6EE',
-  textSecondary: '#B5C0D8',
-  textMuted: '#7B87A4',
-  textOnYellow: '#121726',
+  // Crisp high-contrast warm espresso ink text on light surfaces
+  textPrimary: '#1C1A12',
+  textSecondary: '#58523F',
+  textMuted: '#8B846E',
+  textOnYellow: '#1C1A12',
 
   // Borders & Dividers
-  border: 'rgba(180, 200, 236, 0.11)',
-  borderLight: 'rgba(180, 200, 236, 0.19)',
+  border: 'rgba(140, 126, 72, 0.16)',
+  borderLight: 'rgba(140, 126, 72, 0.26)',
 
-  // Spicy / Non-Spicy status colors
-  gfSafe: '#4ADE80',
-  gfSafeBg: 'rgba(74, 222, 128, 0.14)',
-  gfSafeBorder: 'rgba(74, 222, 128, 0.34)',
+  // High-contrast Spicy / Non-Spicy badges on light cards
+  gfSafe: '#15803D',
+  gfSafeBg: '#E6F9EE',
+  gfSafeBorder: 'rgba(21, 128, 61, 0.30)',
 
-  mildSpice: '#FBBF24',
-  mildSpiceBg: 'rgba(251, 191, 36, 0.15)',
-  mildSpiceBorder: 'rgba(251, 191, 36, 0.36)',
+  mildSpice: '#B45309',
+  mildSpiceBg: '#FEF3C7',
+  mildSpiceBorder: 'rgba(180, 83, 9, 0.32)',
 
-  spicy: '#FB7185',
-  spicyBg: 'rgba(251, 113, 133, 0.16)',
-  spicyBorder: 'rgba(251, 113, 133, 0.40)',
+  spicy: '#BE123C',
+  spicyBg: '#FFE4E8',
+  spicyBorder: 'rgba(190, 18, 60, 0.32)',
 
   // Heart / Favorite
-  heart: '#F4638D',
-  heartBg: 'rgba(244, 99, 141, 0.18)',
+  heart: '#E11D62',
+  heartBg: '#FFE4EE',
 };
 
 export const Shadows = {
   neonSoft: {
-    shadowColor: '#EFE06B',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
+    shadowColor: '#B89B14',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.16,
+    shadowRadius: 10,
     elevation: 4,
   },
   card: {
-    shadowColor: '#060A14',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
-    shadowRadius: 5,
-    elevation: 3,
+    shadowColor: '#6E6024',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.10,
+    shadowRadius: 6,
+    elevation: 2,
   },
 };

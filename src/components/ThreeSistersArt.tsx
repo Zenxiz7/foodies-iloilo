@@ -21,10 +21,10 @@ export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = React
   ({ sister, size = 44 }) => {
     const accentBg =
       sister === 'margo'
-        ? '#1F3147'
+        ? '#FFF7CC'
         : sister === 'edith'
-        ? '#35223D'
-        : '#272947';
+        ? '#FFEAF3'
+        : '#F4EEFF';
 
     return (
       <View
@@ -106,9 +106,9 @@ export const ThreeSistersBanner: React.FC = React.memo(() => {
         <Svg width={320} height={196} viewBox="0 0 320 196">
           <Defs>
             <RadialGradient id="bananaHalo" cx="50%" cy="54%" r="50%">
-              <Stop offset="0%" stopColor="#EFE06B" stopOpacity="0.34" />
-              <Stop offset="58%" stopColor="#6B98E8" stopOpacity="0.14" />
-              <Stop offset="100%" stopColor="#161D31" stopOpacity="0" />
+              <Stop offset="0%" stopColor="#F5DE4E" stopOpacity="0.52" />
+              <Stop offset="58%" stopColor="#F8EA8C" stopOpacity="0.24" />
+              <Stop offset="100%" stopColor="#FFFDF2" stopOpacity="0" />
             </RadialGradient>
           </Defs>
           <Ellipse cx="160" cy="102" rx="150" ry="86" fill="url(#bananaHalo)" />
@@ -118,8 +118,8 @@ export const ThreeSistersBanner: React.FC = React.memo(() => {
             cy="98"
             r="56"
             fill="none"
-            stroke="#CBD6EA"
-            strokeOpacity="0.10"
+            stroke="#B89B1E"
+            strokeOpacity="0.16"
             strokeWidth="3"
           />
           <Circle
@@ -127,23 +127,23 @@ export const ThreeSistersBanner: React.FC = React.memo(() => {
             cy="98"
             r="56"
             fill="none"
-            stroke="#CBD6EA"
-            strokeOpacity="0.10"
+            stroke="#B89B1E"
+            strokeOpacity="0.16"
             strokeWidth="3"
           />
-          {/* Tiny banana-neon sparkles */}
+          {/* Tiny golden sparkles */}
           <Path
             d="M32 34 L34 40 L40 42 L34 44 L32 50 L30 44 L24 42 L30 40 Z"
-            fill="#EFE06B"
-            opacity="0.88"
+            fill="#D4B216"
+            opacity="0.9"
           />
           <Path
             d="M286 30 L288 36 L294 38 L288 40 L286 46 L284 40 L278 38 L284 36 Z"
-            fill="#EFE06B"
-            opacity="0.85"
+            fill="#D4B216"
+            opacity="0.88"
           />
-          <Circle cx="52" cy="152" r="2.8" fill="#7DA6E8" opacity="0.7" />
-          <Circle cx="272" cy="148" r="2.8" fill="#F07CB5" opacity="0.7" />
+          <Circle cx="52" cy="152" r="3" fill="#E6B800" opacity="0.65" />
+          <Circle cx="272" cy="148" r="3" fill="#E15B97" opacity="0.55" />
         </Svg>
       </View>
 
