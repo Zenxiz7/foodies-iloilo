@@ -126,12 +126,13 @@ export async function initDatabase(): Promise<HydratedDbState> {
     CREATE INDEX IF NOT EXISTS idx_menu_items_spice ON menu_items(spice_level);
   `);
 
-  // Seed or sync built-in Iloilo catalog safely (INSERT OR IGNORE preserves any user edits/custom entries)
-  const existingCount = await db.getFirstAsync<{ cnt: number }>(
-    'SELECT COUNT(*) as cnt FROM menu_items'
+  // Sync built-in Iloilo catalog whenever seed version upgrades (INSERT OR IGNORE keeps user edits/favorites/Ate! safe)
+  const SEED_VERSION = 'v2_98_iloilo_spots';
+  const seedRow = await db.getFirstAsync<{ value: string }>(
+    "SELECT value FROM app_settings WHERE key = 'seed_version'"
   );
 
-  if (!existingCount || existingCount.cnt < 500) {
+  if (!seedRow || seedRow.value !== SEED_VERSION) {
     await db.withTransactionAsync(async () => {
       for (const r of ALL_RESTAURANTS) {
         await db.runAsync(
@@ -164,6 +165,10 @@ export async function initDatabase(): Promise<HydratedDbState> {
           );
         }
       }
+      await db.runAsync(
+        "INSERT OR REPLACE INTO app_settings (key, value) VALUES ('seed_version', ?)",
+        SEED_VERSION
+      );
     });
   }
 
