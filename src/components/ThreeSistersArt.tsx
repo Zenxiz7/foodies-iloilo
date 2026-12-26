@@ -83,35 +83,32 @@ export const ThreeSistersBanner: React.FC = () => {
 
   return (
     <View style={styles.bannerWrap}>
-      {/* Soft yellow-neon ambient halo + subtle sparkles behind the sisters */}
-      <Svg
-        width={310}
-        height={200}
-        viewBox="0 0 310 200"
-        style={StyleSheet.absoluteFill}
-      >
-        <Defs>
-          <RadialGradient id="realNeonHalo" cx="50%" cy="52%" r="50%">
-            <Stop offset="0%" stopColor="#E4D64B" stopOpacity="0.34" />
-            <Stop offset="60%" stopColor="#E4D64B" stopOpacity="0.11" />
-            <Stop offset="100%" stopColor="#E4D64B" stopOpacity="0" />
-          </RadialGradient>
-        </Defs>
-        <Ellipse cx="155" cy="105" rx="145" ry="86" fill="url(#realNeonHalo)" />
-        <Path
-          d="M28 32 L30 39 L37 41 L30 43 L28 50 L26 43 L19 41 L26 39 Z"
-          fill="#E4D64B"
-          opacity="0.88"
-        />
-        <Path
-          d="M276 34 L278 40 L284 42 L278 44 L276 50 L274 44 L268 42 L274 40 Z"
-          fill="#E4D64B"
-          opacity="0.85"
-        />
-        <Circle cx="52" cy="154" r="3" fill="#EC73AE" opacity="0.75" />
-        <Circle cx="262" cy="148" r="3" fill="#B895FF" opacity="0.78" />
-        <Circle cx="70" cy="22" r="2.2" fill="#62C2CC" opacity="0.8" />
-      </Svg>
+      {/* Soft yellow-neon ambient halo + subtle sparkles centered behind the sisters */}
+      <View style={styles.haloCenterWrap} pointerEvents="none">
+        <Svg width={310} height={200} viewBox="0 0 310 200">
+          <Defs>
+            <RadialGradient id="realNeonHalo" cx="50%" cy="52%" r="50%">
+              <Stop offset="0%" stopColor="#E4D64B" stopOpacity="0.34" />
+              <Stop offset="60%" stopColor="#E4D64B" stopOpacity="0.11" />
+              <Stop offset="100%" stopColor="#E4D64B" stopOpacity="0" />
+            </RadialGradient>
+          </Defs>
+          <Ellipse cx="155" cy="105" rx="145" ry="86" fill="url(#realNeonHalo)" />
+          <Path
+            d="M28 32 L30 39 L37 41 L30 43 L28 50 L26 43 L19 41 L26 39 Z"
+            fill="#E4D64B"
+            opacity="0.88"
+          />
+          <Path
+            d="M276 34 L278 40 L284 42 L278 44 L276 50 L274 44 L268 42 L274 40 Z"
+            fill="#E4D64B"
+            opacity="0.85"
+          />
+          <Circle cx="52" cy="154" r="3" fill="#EC73AE" opacity="0.75" />
+          <Circle cx="262" cy="148" r="3" fill="#B895FF" opacity="0.78" />
+          <Circle cx="70" cy="22" r="2.2" fill="#62C2CC" opacity="0.8" />
+        </Svg>
+      </View>
 
       <Animated.View
         style={{
@@ -171,6 +168,15 @@ const styles = StyleSheet.create({
     height: 205,
     width: '100%',
     position: 'relative',
+  },
+  haloCenterWrap: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   heroImage: {
     width: 245,

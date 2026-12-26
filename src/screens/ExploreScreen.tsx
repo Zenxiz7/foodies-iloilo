@@ -456,20 +456,13 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           <SpringButton
             onPress={toggleGfSafeOnly}
             style={[styles.gfSwitchBtn, gfSafeOnly && styles.gfSwitchBtnActive]}
+            accessibilityLabel={gfSafeOnly ? 'Non-spicy filter on' : 'Toggle non-spicy filter'}
           >
             <Ionicons
-              name={gfSafeOnly ? 'shield-checkmark' : 'shield-outline'}
-              size={15}
-              color={gfSafeOnly ? Colors.gfSafe : Colors.textSecondary}
+              name={gfSafeOnly ? 'shield-checkmark' : 'flame-outline'}
+              size={18}
+              color={gfSafeOnly ? Colors.gfSafe : Colors.neonYellowSoft}
             />
-            <Text
-              style={[
-                styles.gfSwitchText,
-                gfSafeOnly && { color: Colors.gfSafe },
-              ]}
-            >
-              {gfSafeOnly ? 'GF-Safe ON' : 'No-Spice'}
-            </Text>
           </SpringButton>
         </View>
 
@@ -654,12 +647,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   gfSwitchBtn: {
-    flexDirection: 'row',
+    width: 40,
+    height: 40,
     alignItems: 'center',
-    gap: 5,
+    justifyContent: 'center',
     backgroundColor: Colors.bgCard,
-    paddingHorizontal: 11,
-    paddingVertical: 8,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: Colors.borderLight,
@@ -667,11 +659,6 @@ const styles = StyleSheet.create({
   gfSwitchBtnActive: {
     backgroundColor: Colors.gfSafeBg,
     borderColor: Colors.gfSafeBorder,
-  },
-  gfSwitchText: {
-    color: Colors.textSecondary,
-    fontSize: 11.5,
-    fontWeight: '800',
   },
   sistersCard: {
     borderRadius: 24,
