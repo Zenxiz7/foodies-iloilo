@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { ALL_RESTAURANTS, getCategoryMeta } from '../data';
+import { getCategoryMeta } from '../data';
 import { Restaurant } from '../types';
 import { Colors, Shadows } from '../theme/colors';
 import { useFoodies } from '../context/FoodiesContext';
@@ -21,6 +21,7 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
   onOpenRestaurant,
 }) => {
   const {
+    restaurants,
     favoriteRestaurantIds,
     toggleFavoriteRestaurant,
     ateMemories,
@@ -29,7 +30,7 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
 
   const [section, setSection] = useState<'spots' | 'photos'>('spots');
 
-  const favRestaurants = ALL_RESTAURANTS.filter((r) =>
+  const favRestaurants = restaurants.filter((r) =>
     favoriteRestaurantIds.includes(r.id)
   );
   const favMemories = ateMemories.filter((m) => m.isFavorite);

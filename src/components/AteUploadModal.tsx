@@ -13,7 +13,8 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
-import { ALL_RESTAURANTS, getCategoryMeta } from '../data';
+import { getCategoryMeta } from '../data';
+import { useFoodies } from '../context/FoodiesContext';
 import { Restaurant } from '../types';
 import { Colors, Shadows } from '../theme/colors';
 import { HeartButton, SpringButton } from './AnimatedPrimitives';
@@ -42,6 +43,7 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
   initialRestaurant,
   onSave,
 }) => {
+  const { restaurants } = useFoodies();
   const [photoUri, setPhotoUri] = useState<string>('');
   const [restaurantName, setRestaurantName] = useState<string>('');
   const [restaurantId, setRestaurantId] = useState<string | undefined>(undefined);
@@ -75,10 +77,10 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
   }, [visible, initialRestaurant]);
 
   const matchingRestos = restaurantName.trim().length > 0
-    ? ALL_RESTAURANTS.filter((r) =>
+    ? restaurants.filter((r) =>
         r.name.toLowerCase().includes(restaurantName.trim().toLowerCase())
       ).slice(0, 5)
-    : ALL_RESTAURANTS.slice(0, 5);
+    : restaurants.slice(0, 5);
 
   const pickImageFromLibrary = async () => {
     try {

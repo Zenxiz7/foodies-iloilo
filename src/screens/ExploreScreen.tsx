@@ -12,12 +12,8 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import {
-  ALL_RESTAURANTS,
-  CATEGORIES,
-  getCategoryMeta,
-  getRestaurantsByCategory,
-} from '../data';
+import { CATEGORIES, getCategoryMeta } from '../data';
+import { AddDishModal, AddSpotModal } from '../components/AddSpotDishModal';
 import { CategoryId, MenuItem, Restaurant } from '../types';
 import { Colors, Shadows } from '../theme/colors';
 import { useFoodies } from '../context/FoodiesContext';
@@ -51,17 +47,28 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   onOpenAteUpload,
 }) => {
   const {
+    restaurants,
     isRestaurantFavorite,
     toggleFavoriteRestaurant,
     gfSafeOnly,
     toggleGfSafeOnly,
     customDishPhotos,
     setDishPhoto,
+    addCustomRestaurant,
+    addCustomDish,
   } = useFoodies();
 
   const [homeQuery, setHomeQuery] = useState('');
   const [catQuery, setCatQuery] = useState('');
   const [menuFilter, setMenuFilter] = useState<MenuFilter>('all');
+  const [addSpotOpen, setAddSpotOpen] = useState(false);
+  const [addDishOpen, setAddDishOpen] = useState(false);
+
+  // Always resolve the freshest restaurant object from SQLite state (so newly added dishes appear instantly)
+  const activeRestaurant = useMemo(() => {
+    if (!selectedRestaurant) return null;
+    return restaurants.find((r) => r.id === selectedRestaurant.id) ?? selectedRestaurant;
+  }, [restaurants, selectedRestaurant]);
 
   const openRealPhotosSearch = (restoName: string, dishName?: string) => {
     const query = dishName
@@ -100,7 +107,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   };
 
   const handleSurpriseDate = () => {
-    const pool = ALL_RESTAURANTS;
+    const pool = restaurants;
+    if (pool.length === 0) return;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     onSelectCategory(pick.categoryId);
     openRestaurant(pick);
@@ -110,28 +118,28 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   const globalSearchResults = useMemo(() => {
     const q = homeQuery.trim().toLowerCase();
     if (!q) return [];
-    return ALL_RESTAURANTS.filter((r) => {
+    return restaurants.filter((r) => {
       const inName = r.name.toLowerCase().includes(q);
       const inDistrict = r.district.toLowerCase().includes(q);
       const inMenu = r.menu.some((m) => m.name.toLowerCase().includes(q));
       return inName || inDistrict || inMenu;
     });
-  }, [homeQuery]);
+  }, [homeQuery, restaurants]);
 
   // =========================================================================
   // 3. RESTAURANT DETAIL VIEW (Best Sellers, Full Menu, Prices, Spicy Check)
   // =========================================================================
-  if (selectedRestaurant) {
-    const catMeta = getCategoryMeta(selectedRestaurant.categoryId);
-    const bestSellers = selectedRestaurant.menu.filter((m) => m.isBestSeller);
+  if (activeRestaurant) {
+    const catMeta = getCategoryMeta(activeRestaurant.categoryId);
+    const bestSellers = activeRestaurant.menu.filter((m) => m.isBestSeller);
 
-    const filteredMenu = selectedRestaurant.menu.filter((item) => {
+    const filteredMenu = activeRestaurant.menu.filter((item) => {
       if (menuFilter === 'gf-safe') return item.spiceLevel === 'none';
       if (menuFilter === 'best-sellers') return Boolean(item.isBestSeller);
       return true;
     });
 
-    const gfSafeCount = selectedRestaurant.menu.filter(
+    const gfSafeCount = activeRestaurant.menu.filter(
       (m) => m.spiceLevel === 'none'
     ).length;
 
@@ -184,7 +192,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
                 <View style={styles.dishActionRow}>
                   <SpringButton
-                    onPress={() => openRealPhotosSearch(selectedRestaurant.name, item.name)}
+                    onPress={() => openRealPhotosSearch(activeRestaurant.name, item.name)}
                     style={styles.dishMiniBtn}
                   >
                     <Ionicons name="search" size={12} color={Colors.neonYellow} />
@@ -209,7 +217,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
     return (
       <TransitionScreen
-        transitionKey={`resto-${selectedRestaurant.id}`}
+        transitionKey={`resto-${activeRestaurant.id}`}
         direction="right"
       >
         {/* Top Bar */}
@@ -227,15 +235,15 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
           <View style={styles.detailTopActions}>
             <SpringButton
-              onPress={() => onOpenAteUpload(selectedRestaurant)}
+              onPress={() => onOpenAteUpload(activeRestaurant)}
               style={styles.logAteBtn}
             >
               <Ionicons name="camera" size={15} color={Colors.textOnYellow} />
               <Text style={styles.logAteBtnText}>Log to Ate!</Text>
             </SpringButton>
             <HeartButton
-              isFavorite={isRestaurantFavorite(selectedRestaurant.id)}
-              onToggle={() => toggleFavoriteRestaurant(selectedRestaurant.id)}
+              isFavorite={isRestaurantFavorite(activeRestaurant.id)}
+              onToggle={() => toggleFavoriteRestaurant(activeRestaurant.id)}
               size={20}
             />
           </View>
@@ -256,23 +264,23 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               <View style={styles.districtTag}>
                 <Ionicons name="location" size={12} color={Colors.neonYellow} />
                 <Text style={styles.districtTagText}>
-                  {selectedRestaurant.district} • Iloilo
+                  {activeRestaurant.district} • Iloilo
                 </Text>
               </View>
-              <Text style={styles.priceTierBadge}>{selectedRestaurant.priceTier}</Text>
+              <Text style={styles.priceTierBadge}>{activeRestaurant.priceTier}</Text>
             </View>
 
-            <Text style={styles.restoHeroTitle}>{selectedRestaurant.name}</Text>
-            <Text style={styles.restoHeroTagline}>{selectedRestaurant.tagline}</Text>
+            <Text style={styles.restoHeroTitle}>{activeRestaurant.name}</Text>
+            <Text style={styles.restoHeroTagline}>{activeRestaurant.tagline}</Text>
 
             <View style={styles.metaList}>
               <View style={styles.metaRow}>
                 <Ionicons name="map-outline" size={14} color={Colors.textMuted} />
-                <Text style={styles.metaText}>{selectedRestaurant.address}</Text>
+                <Text style={styles.metaText}>{activeRestaurant.address}</Text>
               </View>
               <View style={styles.metaRow}>
                 <Ionicons name="time-outline" size={14} color={Colors.textMuted} />
-                <Text style={styles.metaText}>{selectedRestaurant.hours}</Text>
+                <Text style={styles.metaText}>{activeRestaurant.hours}</Text>
               </View>
             </View>
 
@@ -281,9 +289,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               <SisterAvatar sister={catMeta?.sister ?? 'agnes'} size={40} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.gfTipHeading}>
-                  Spice Guide • {gfSafeCount}/{selectedRestaurant.menu.length} Non-Spicy Dishes
+                  Spice Guide • {gfSafeCount}/{activeRestaurant.menu.length} Non-Spicy Dishes
                 </Text>
-                <Text style={styles.gfTipText}>{selectedRestaurant.gfTip}</Text>
+                <Text style={styles.gfTipText}>{activeRestaurant.gfTip}</Text>
               </View>
             </View>
           </LinearGradient>
@@ -332,7 +340,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                         <View style={styles.bestSellerBottom}>
                           <SpiceBadge level={bs.spiceLevel} compact />
                           <SpringButton
-                            onPress={() => openRealPhotosSearch(selectedRestaurant.name, bs.name)}
+                            onPress={() => openRealPhotosSearch(activeRestaurant.name, bs.name)}
                             style={styles.bestPhotoBtn}
                           >
                             <Ionicons name="images-outline" size={13} color={Colors.neonYellow} />
@@ -348,16 +356,25 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
           {/* Full Menu Section + Spice Filters */}
           <View style={styles.sectionBlock}>
-            <View style={styles.sectionHeaderRow}>
-              <Ionicons name="restaurant" size={18} color={Colors.neonYellow} />
-              <Text style={styles.sectionTitle}>
-                Full Menu ({selectedRestaurant.menu.length} Items)
-              </Text>
+            <View style={[styles.sectionHeaderRow, { justifyContent: 'space-between' }]}>
+              <View style={styles.sectionHeaderRow}>
+                <Ionicons name="restaurant" size={18} color={Colors.neonYellow} />
+                <Text style={styles.sectionTitle}>
+                  Full Menu ({activeRestaurant.menu.length} Items)
+                </Text>
+              </View>
+              <SpringButton
+                onPress={() => setAddDishOpen(true)}
+                style={styles.addMiniBtn}
+              >
+                <Ionicons name="add" size={14} color={Colors.textOnYellow} />
+                <Text style={styles.addMiniBtnText}>Add Dish</Text>
+              </SpringButton>
             </View>
 
             <View style={styles.filterPillsRow}>
               {[
-                { key: 'all' as MenuFilter, label: `All (${selectedRestaurant.menu.length})` },
+                { key: 'all' as MenuFilter, label: `All (${activeRestaurant.menu.length})` },
                 { key: 'gf-safe' as MenuFilter, label: `Not Spicy (${gfSafeCount})` },
                 { key: 'best-sellers' as MenuFilter, label: `Best Sellers (${bestSellers.length})` },
               ].map((tab) => {
@@ -386,6 +403,13 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             </View>
           </View>
         </ScrollView>
+
+        <AddDishModal
+          visible={addDishOpen}
+          restaurantName={activeRestaurant.name}
+          onClose={() => setAddDishOpen(false)}
+          onSave={(item) => addCustomDish(activeRestaurant.id, item)}
+        />
       </TransitionScreen>
     );
   }
@@ -395,7 +419,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   // =========================================================================
   if (selectedCategory) {
     const catMeta = getCategoryMeta(selectedCategory)!;
-    const rawList = getRestaurantsByCategory(selectedCategory);
+    const rawList = restaurants.filter((r) => r.categoryId === selectedCategory);
     const list = catQuery.trim()
       ? rawList.filter(
           (r) =>
@@ -421,8 +445,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             <Ionicons name="chevron-back" size={22} color={Colors.neonYellow} />
             <Text style={styles.backBtnText}>Categories</Text>
           </SpringButton>
-          <View style={styles.countPill}>
-            <Text style={styles.countPillText}>{rawList.length} Iloilo Spots</Text>
+          <View style={styles.catHeaderRight}>
+            <SpringButton
+              onPress={() => setAddSpotOpen(true)}
+              style={styles.addMiniBtn}
+            >
+              <Ionicons name="add" size={14} color={Colors.textOnYellow} />
+              <Text style={styles.addMiniBtnText}>Add Spot</Text>
+            </SpringButton>
+            <View style={styles.countPill}>
+              <Text style={styles.countPillText}>{rawList.length} Spots</Text>
+            </View>
           </View>
         </View>
 
@@ -503,7 +536,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                           BEST SELLER • {resto.menu.length} MENU ITEMS
                         </Text>
                         <Text style={styles.bestPreviewName} numberOfLines={1}>
-                          {topBest.name} • {formatPrice(topBest.price)}
+                          {topBest
+                            ? `${topBest.name} • ${formatPrice(topBest.price)}`
+                            : 'Tap to add menu items'}
                         </Text>
                       </View>
                       <View style={styles.safeCountBadge}>
@@ -523,6 +558,14 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             })}
           </View>
         </ScrollView>
+
+        <AddSpotModal
+          visible={addSpotOpen}
+          categoryId={selectedCategory}
+          categoryTitle={catMeta.title}
+          onClose={() => setAddSpotOpen(false)}
+          onSave={(newResto) => addCustomRestaurant(newResto)}
+        />
       </TransitionScreen>
     );
   }
@@ -547,7 +590,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </View>
             </View>
             <Text style={styles.brandSubtitle}>
-              {ALL_RESTAURANTS.length} handpicked Iloilo spots
+              {restaurants.length} handpicked Iloilo spots • SQLite
             </Text>
           </View>
 
@@ -651,7 +694,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
             <View style={styles.catGrid}>
               {CATEGORIES.map((cat, idx) => {
-                const count = getRestaurantsByCategory(cat.id).length;
+                const count = restaurants.filter((r) => r.categoryId === cat.id).length;
                 return (
                   <StaggerItem key={cat.id} index={idx} style={styles.catGridCell}>
                     <SpringButton
@@ -944,6 +987,25 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 10,
+  },
+  catHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  addMiniBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: Colors.neonYellow,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  addMiniBtnText: {
+    color: Colors.textOnYellow,
+    fontSize: 11.5,
+    fontWeight: '900',
   },
   backBtn: {
     flexDirection: 'row',
