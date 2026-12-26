@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Foodies!",
+    "slug": "foodies-iloilo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#121216"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.foodies.iloilo",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Foodies! needs access to your photos so you can upload food memories to Ate!.",
+        "NSCameraUsageDescription": "Foodies! needs access to your camera so you can snap photos of your Iloilo food dates."
+      }
+    },
+    "android": {
+      "package": "com.foodies.iloilo",
+      "adaptiveIcon": {
+        "backgroundColor": "#121216",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_MEDIA_IMAGES"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Foodies! needs photo library access to save food memories to Ate!.",
+          "cameraPermission": "Foodies! needs camera access to snap photos of your Iloilo food dates."
+        }
+      ]
+    ]
+  }
+}
