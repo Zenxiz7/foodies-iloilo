@@ -44,7 +44,8 @@
           "photosPermission": "Foodies! needs photo library access to save food memories to Ate!.",
           "cameraPermission": "Foodies! needs camera access to snap photos of your Iloilo food dates."
         }
-      ]
+      ],
+      "expo-audio"
     ]
   }
 }

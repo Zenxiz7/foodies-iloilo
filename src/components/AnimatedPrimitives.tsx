@@ -11,20 +11,30 @@ import {
   ViewStyle,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../theme/colors';
 import { useFoodies } from '../context/FoodiesContext';
 
 const MINION_PULL_IMG = require('../../assets/minions/minion-pull.png');
+const PAPOY_CLICK_SOUND = require('../../assets/sounds/papoy.mp3');
+const PAPOY_YAY_SOUND = require('../../assets/sounds/papoy-yay.mp3');
 
 type PullSide = 'right' | 'left';
+type PapoyVariant = 'click' | 'yay';
 
 interface MinionPullContextValue {
   triggerPull: (side?: PullSide) => void;
+  playPapoy: (variant?: PapoyVariant) => void;
+  soundEnabled: boolean;
+  toggleSoundEnabled: () => void;
 }
 
 const MinionPullContext = createContext<MinionPullContextValue>({
   triggerPull: () => {},
+  playPapoy: () => {},
+  soundEnabled: true,
+  toggleSoundEnabled: () => {},
 });
 
 export const useMinionPull = () => useContext(MinionPullContext);
@@ -40,7 +50,51 @@ export const MinionPullProvider: React.FC<{ children: React.ReactNode }> = ({
   const pullAnim = useRef(new Animated.Value(0)).current; // 0 = hidden, 1 = popped in & grabbing, 1.35 = tugging!
   const sideRef = useRef<PullSide>('right');
   const [side, setSide] = React.useState<PullSide>('right');
+  const [soundEnabled, setSoundEnabled] = React.useState<boolean>(true);
+  const soundEnabledRef = useRef<boolean>(true);
   const activeAnim = useRef<Animated.CompositeAnimation | null>(null);
+
+  const clickPlayer = useAudioPlayer(PAPOY_CLICK_SOUND);
+  const yayPlayer = useAudioPlayer(PAPOY_YAY_SOUND);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') {
+      setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+    }
+  }, []);
+
+  const toggleSoundEnabled = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      soundEnabledRef.current = next;
+      return next;
+    });
+  }, []);
+
+  const playPapoy = useCallback(
+    (variant: PapoyVariant = 'click') => {
+      if (!soundEnabledRef.current) return;
+      const player = variant === 'yay' ? yayPlayer : clickPlayer;
+      if (!player) return;
+      try {
+        player
+          .seekTo(0)
+          .then(() => {
+            try {
+              player.play();
+            } catch {}
+          })
+          .catch(() => {
+            try {
+              player.play();
+            } catch {}
+          });
+      } catch {
+        // Ignore audio errors on restricted environments
+      }
+    },
+    [clickPlayer, yayPlayer]
+  );
 
   const triggerPull = useCallback(
     (preferredSide?: PullSide) => {
@@ -112,7 +166,9 @@ export const MinionPullProvider: React.FC<{ children: React.ReactNode }> = ({
   });
 
   return (
-    <MinionPullContext.Provider value={{ triggerPull }}>
+    <MinionPullContext.Provider
+      value={{ triggerPull, playPapoy, soundEnabled, toggleSoundEnabled }}
+    >
       <View style={{ flex: 1 }}>
         {children}
 
@@ -164,13 +220,14 @@ interface SpringButtonProps {
   haptic?: boolean;
   scaleTo?: number;
   minionPull?: boolean;
+  sound?: boolean;
   pullSide?: PullSide;
   accessibilityLabel?: string;
 }
 
 /**
  * Minion-inspired elastic pull button: tugs sideways slightly on press,
- * rebounds with silky spring physics, and can summon our real Minion pull!
+ * rebounds with silky spring physics, and plays the Minion "Papoy!" click sound!
  */
 export const SpringButton: React.FC<SpringButtonProps> = ({
   onPress,
@@ -180,10 +237,11 @@ export const SpringButton: React.FC<SpringButtonProps> = ({
   haptic = true,
   scaleTo = 0.95,
   minionPull = true,
+  sound = true,
   pullSide,
   accessibilityLabel,
 }) => {
-  const { triggerPull } = useMinionPull();
+  const { triggerPull, playPapoy } = useMinionPull();
   const scale = useRef(new Animated.Value(1)).current;
   const tugX = useRef(new Animated.Value(0)).current;
   const opacity = useRef(new Animated.Value(1)).current;
@@ -239,6 +297,9 @@ export const SpringButton: React.FC<SpringButtonProps> = ({
     }
     if (minionPull) {
       triggerPull(pullSide);
+    }
+    if (sound) {
+      playPapoy('click');
     }
     onPress?.();
   };
@@ -393,7 +454,7 @@ export const HeartButton: React.FC<HeartButtonProps> = ({
   onToggle,
   size = 22,
 }) => {
-  const { triggerPull } = useMinionPull();
+  const { triggerPull, playPapoy } = useMinionPull();
   const { colors } = useFoodies();
   const pop = useRef(new Animated.Value(1)).current;
 
@@ -417,6 +478,9 @@ export const HeartButton: React.FC<HeartButtonProps> = ({
     }
     if (!isFavorite) {
       triggerPull('right');
+      playPapoy('yay');
+    } else {
+      playPapoy('click');
     }
     onToggle();
   };

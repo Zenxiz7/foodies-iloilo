@@ -23,6 +23,7 @@ import {
   SpringButton,
   StaggerItem,
   TransitionScreen,
+  useMinionPull,
 } from '../components/AnimatedPrimitives';
 import {
   CardBorderMinions,
@@ -68,6 +69,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     addCustomDish,
   } = useFoodies();
 
+  const { soundEnabled, toggleSoundEnabled } = useMinionPull();
   const styles = useMemo(() => createStyles(colors, shadows), [colors, shadows]);
 
   const [homeQuery, setHomeQuery] = useState('');
@@ -715,6 +717,20 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             </View>
 
             <View style={styles.headerActionsRow}>
+              {/* Papoy Sound Toggle */}
+              <SpringButton
+                onPress={toggleSoundEnabled}
+                sound={!soundEnabled}
+                style={[styles.iconSwitchBtn, !soundEnabled && styles.mutedBtn]}
+                accessibilityLabel={soundEnabled ? 'Mute Papoy sound' : 'Enable Papoy sound'}
+              >
+                <Ionicons
+                  name={soundEnabled ? 'volume-high-outline' : 'volume-mute-outline'}
+                  size={18}
+                  color={soundEnabled ? colors.neonYellowSoft : colors.textMuted}
+                />
+              </SpringButton>
+
               {/* Dark Mode Toggle */}
               <SpringButton
                 onPress={toggleDarkMode}
@@ -986,6 +1002,9 @@ const createStyles = (colors: ThemeColors, shadows: ReturnType<typeof getShadows
     darkBtnActive: {
       backgroundColor: colors.bgElevated,
       borderColor: colors.neonYellow,
+    },
+    mutedBtn: {
+      opacity: 0.6,
     },
     gfSwitchBtnActive: {
       backgroundColor: colors.gfSafeBg,

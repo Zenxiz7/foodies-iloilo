@@ -16,7 +16,7 @@ import { Restaurant } from '../types';
 import { getCategoryMeta } from '../data';
 import { ThemeColors, getShadows } from '../theme/colors';
 import { useFoodies } from '../context/FoodiesContext';
-import { SpringButton } from './AnimatedPrimitives';
+import { SpringButton, useMinionPull } from './AnimatedPrimitives';
 import { itemHasShrimp } from './SpiceBadge';
 
 const AGNES_PICKER_IMG = require('../../assets/sisters/agnes-picker.png');
@@ -40,6 +40,7 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
   onSelectRestaurant,
 }) => {
   const { colors, shadows } = useFoodies();
+  const { playPapoy } = useMinionPull();
   const styles = useMemo(() => createStyles(colors, shadows), [colors, shadows]);
 
   const [rolling, setRolling] = useState(false);
@@ -114,6 +115,7 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
       setPreviewName(chosen.name);
       setWinner(chosen);
       setRolling(false);
+      playPapoy('yay');
       if (Platform.OS !== 'web') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       }
@@ -141,7 +143,7 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
       ]).start();
     }, 820);
     timersRef.current.push(finalTimer);
-  }, [pool, clearTimers, agnesBounce, resultPop]);
+  }, [pool, clearTimers, agnesBounce, resultPop, playPapoy]);
 
   useEffect(() => {
     if (visible) {
