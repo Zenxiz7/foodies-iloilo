@@ -12,78 +12,64 @@ const SISTER_IMAGES = {
   agnesFull: require('../../assets/sisters/agnes-full.png'),
 };
 
-/**
- * Real Despicable Me Three Sisters circular avatar portraits
- * (Margo, Edith, and Agnes) framed in a soft yellow-neon ring.
- */
-export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = ({
-  sister,
-  size = 44,
-}) => {
-  const accentBg =
-    sister === 'margo'
-      ? '#25333A'
-      : sister === 'edith'
-      ? '#3A2334'
-      : '#2E263D';
+export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = React.memo(
+  ({ sister, size = 44 }) => {
+    const accentBg =
+      sister === 'margo'
+        ? '#25333A'
+        : sister === 'edith'
+        ? '#3A2334'
+        : '#2E263D';
 
-  return (
-    <View
-      style={[
-        styles.avatarRing,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: accentBg,
-        },
-      ]}
-    >
-      <Image
-        source={SISTER_IMAGES[sister]}
-        style={{
-          width: size - 4,
-          height: size - 4,
-          borderRadius: (size - 4) / 2,
-        }}
-        resizeMode="cover"
-      />
-    </View>
-  );
-};
+    return (
+      <View
+        style={[
+          styles.avatarRing,
+          {
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            backgroundColor: accentBg,
+          },
+        ]}
+      >
+        <Image
+          source={SISTER_IMAGES[sister]}
+          style={{
+            width: size - 4,
+            height: size - 4,
+            borderRadius: (size - 4) / 2,
+          }}
+          resizeMode="cover"
+        />
+      </View>
+    );
+  }
+);
 
 /**
- * Hero Banner featuring the real Despicable Me Three Sisters (Margo, Edith & Agnes)
- * floating over a soft muted yellow-neon ambient glow!
+ * Hero Banner featuring the real Despicable Me Three Sisters.
+ * Uses a single smooth entrance glide instead of an infinite loop so scrolling stays 60fps.
  */
-export const ThreeSistersBanner: React.FC = () => {
-  const floatAnim = useRef(new Animated.Value(0)).current;
+export const ThreeSistersBanner: React.FC = React.memo(() => {
+  const enterAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    const floatLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(floatAnim, {
-          toValue: -5,
-          duration: 2100,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-        Animated.timing(floatAnim, {
-          toValue: 0,
-          duration: 2100,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ])
-    );
+    Animated.timing(enterAnim, {
+      toValue: 1,
+      duration: 360,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [enterAnim]);
 
-    floatLoop.start();
-    return () => floatLoop.stop();
-  }, [floatAnim]);
+  const translateY = enterAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [10, 0],
+  });
 
   return (
     <View style={styles.bannerWrap}>
-      {/* Soft yellow-neon ambient halo + subtle sparkles centered behind the sisters */}
       <View style={styles.haloCenterWrap} pointerEvents="none">
         <Svg width={310} height={200} viewBox="0 0 310 200">
           <Defs>
@@ -112,7 +98,8 @@ export const ThreeSistersBanner: React.FC = () => {
 
       <Animated.View
         style={{
-          transform: [{ translateY: floatAnim }],
+          opacity: enterAnim,
+          transform: [{ translateY }],
           alignItems: 'center',
           justifyContent: 'center',
         }}
@@ -125,12 +112,9 @@ export const ThreeSistersBanner: React.FC = () => {
       </Animated.View>
     </View>
   );
-};
+});
 
-/**
- * Joyful Agnes cutout for Ate! and Favorites empty states
- */
-export const FluffyEmptyArt: React.FC = () => (
+export const FluffyEmptyArt: React.FC = React.memo(() => (
   <View style={styles.emptyWrap}>
     <Svg
       width={144}
@@ -152,7 +136,7 @@ export const FluffyEmptyArt: React.FC = () => (
       resizeMode="contain"
     />
   </View>
-);
+));
 
 const styles = StyleSheet.create({
   avatarRing: {

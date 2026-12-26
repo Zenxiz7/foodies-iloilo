@@ -113,7 +113,7 @@ export const TransitionScreen: React.FC<TransitionScreenProps> = ({
     anim.setValue(0);
     Animated.timing(anim, {
       toValue: 1,
-      duration: 320,
+      duration: 210,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
@@ -121,20 +121,15 @@ export const TransitionScreen: React.FC<TransitionScreenProps> = ({
 
   const translateY =
     direction === 'up'
-      ? anim.interpolate({ inputRange: [0, 1], outputRange: [22, 0] })
+      ? anim.interpolate({ inputRange: [0, 1], outputRange: [14, 0] })
       : 0;
 
   const translateX =
     direction === 'right'
-      ? anim.interpolate({ inputRange: [0, 1], outputRange: [34, 0] })
+      ? anim.interpolate({ inputRange: [0, 1], outputRange: [22, 0] })
       : direction === 'left'
-      ? anim.interpolate({ inputRange: [0, 1], outputRange: [-34, 0] })
+      ? anim.interpolate({ inputRange: [0, 1], outputRange: [-22, 0] })
       : 0;
-
-  const scale = anim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.975, 1],
-  });
 
   return (
     <Animated.View
@@ -143,7 +138,7 @@ export const TransitionScreen: React.FC<TransitionScreenProps> = ({
         style,
         {
           opacity: anim,
-          transform: [{ translateY }, { translateX }, { scale }],
+          transform: [{ translateY }, { translateX }],
         },
       ]}
     >
@@ -162,41 +157,10 @@ interface StaggerItemProps {
  * Staggered entrance animation for restaurant & category cards
  */
 export const StaggerItem: React.FC<StaggerItemProps> = ({
-  index,
   children,
   style,
 }) => {
-  const progress = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    const delay = Math.min(index * 45, 320);
-    Animated.timing(progress, {
-      toValue: 1,
-      duration: 300,
-      delay,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [index, progress]);
-
-  const translateY = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [18, 0],
-  });
-
-  return (
-    <Animated.View
-      style={[
-        style,
-        {
-          opacity: progress,
-          transform: [{ translateY }],
-        },
-      ]}
-    >
-      {children}
-    </Animated.View>
-  );
+  return <Animated.View style={style}>{children}</Animated.View>;
 };
 
 interface HeartButtonProps {
