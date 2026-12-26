@@ -10,7 +10,7 @@ import { ExploreScreen } from './src/screens/ExploreScreen';
 import { AteScreen } from './src/screens/AteScreen';
 import { FavoritesScreen } from './src/screens/FavoritesScreen';
 import { AteUploadModal } from './src/components/AteUploadModal';
-import { SpringButton } from './src/components/AnimatedPrimitives';
+import { MinionPullProvider, SpringButton } from './src/components/AnimatedPrimitives';
 
 const FoodiesShell: React.FC = () => {
   const { addAteMemory, ateMemories, favoriteRestaurantIds } = useFoodies();
@@ -145,7 +145,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <FoodiesProvider>
-        <FoodiesShell />
+        <MinionPullProvider>
+          <FoodiesShell />
+        </MinionPullProvider>
       </FoodiesProvider>
     </SafeAreaProvider>
   );
@@ -167,11 +169,11 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(24, 24, 32, 0.96)',
-    borderRadius: 24,
+    backgroundColor: 'rgba(20, 27, 45, 0.97)',
+    borderRadius: 28,
     padding: 6,
-    borderWidth: 1.3,
-    borderColor: Colors.neonYellowBorder,
+    borderWidth: 1.8,
+    borderColor: Colors.goggleSilver,
     justifyContent: 'space-between',
     gap: 6,
     ...Shadows.neonSoft,
@@ -183,7 +185,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
     paddingVertical: 12,
-    borderRadius: 18,
+    borderRadius: 22,
   },
   tabItemActive: {
     backgroundColor: Colors.neonYellow,

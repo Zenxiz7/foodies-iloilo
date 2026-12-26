@@ -4,22 +4,27 @@ import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-na
 import { SisterId } from '../types';
 import { Colors } from '../theme/colors';
 
-const SISTER_IMAGES = {
+const ART_IMAGES = {
   margo: require('../../assets/sisters/margo.png'),
   edith: require('../../assets/sisters/edith.png'),
   agnes: require('../../assets/sisters/agnes.png'),
-  hero: require('../../assets/sisters/sisters-hero.png'),
+  heroSisters: require('../../assets/sisters/sisters-hero.png'),
   agnesFull: require('../../assets/sisters/agnes-full.png'),
+  minionBob: require('../../assets/minions/minion-bob.png'),
+  minionPull: require('../../assets/minions/minion-pull.png'),
 };
 
+/**
+ * Circular portrait framed in a sleek Minion goggle-silver rim
+ */
 export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = React.memo(
   ({ sister, size = 44 }) => {
     const accentBg =
       sister === 'margo'
-        ? '#25333A'
+        ? '#1F3147'
         : sister === 'edith'
-        ? '#3A2334'
-        : '#2E263D';
+        ? '#35223D'
+        : '#272947';
 
     return (
       <View
@@ -34,11 +39,11 @@ export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = React
         ]}
       >
         <Image
-          source={SISTER_IMAGES[sister]}
+          source={ART_IMAGES[sister]}
           style={{
-            width: size - 4,
-            height: size - 4,
-            borderRadius: (size - 4) / 2,
+            width: size - 5,
+            height: size - 5,
+            borderRadius: (size - 5) / 2,
           }}
           resizeMode="cover"
         />
@@ -48,8 +53,34 @@ export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = React
 );
 
 /**
- * Hero Banner featuring the real Despicable Me Three Sisters.
- * Uses a single smooth entrance glide instead of an infinite loop so scrolling stays 60fps.
+ * Cute real Minion Bob badge (for headers & special accents)
+ */
+export const MinionBadge: React.FC<{ size?: number }> = React.memo(({ size = 46 }) => (
+  <View
+    style={[
+      styles.minionBadgeRing,
+      {
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+      },
+    ]}
+  >
+    <Image
+      source={ART_IMAGES.minionBob}
+      style={{
+        width: size - 6,
+        height: size - 6,
+      }}
+      resizeMode="contain"
+    />
+  </View>
+));
+
+/**
+ * Unique boutique Minions + Three Sisters Hero Banner:
+ * Real Baby Bob (with Tim) chilling right beside the real Three Sisters
+ * inside a soft banana-cream ambient halo on midnight denim!
  */
 export const ThreeSistersBanner: React.FC = React.memo(() => {
   const enterAnim = useRef(new Animated.Value(0)).current;
@@ -57,7 +88,7 @@ export const ThreeSistersBanner: React.FC = React.memo(() => {
   useEffect(() => {
     Animated.timing(enterAnim, {
       toValue: 1,
-      duration: 360,
+      duration: 320,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
@@ -70,42 +101,68 @@ export const ThreeSistersBanner: React.FC = React.memo(() => {
 
   return (
     <View style={styles.bannerWrap}>
+      {/* Soft centered banana-cream halo + delicate goggle-ring motif */}
       <View style={styles.haloCenterWrap} pointerEvents="none">
-        <Svg width={310} height={200} viewBox="0 0 310 200">
+        <Svg width={320} height={196} viewBox="0 0 320 196">
           <Defs>
-            <RadialGradient id="realNeonHalo" cx="50%" cy="52%" r="50%">
-              <Stop offset="0%" stopColor="#E4D64B" stopOpacity="0.34" />
-              <Stop offset="60%" stopColor="#E4D64B" stopOpacity="0.11" />
-              <Stop offset="100%" stopColor="#E4D64B" stopOpacity="0" />
+            <RadialGradient id="bananaHalo" cx="50%" cy="54%" r="50%">
+              <Stop offset="0%" stopColor="#EFE06B" stopOpacity="0.34" />
+              <Stop offset="58%" stopColor="#6B98E8" stopOpacity="0.14" />
+              <Stop offset="100%" stopColor="#161D31" stopOpacity="0" />
             </RadialGradient>
           </Defs>
-          <Ellipse cx="155" cy="105" rx="145" ry="86" fill="url(#realNeonHalo)" />
+          <Ellipse cx="160" cy="102" rx="150" ry="86" fill="url(#bananaHalo)" />
+          {/* Subtle decorative goggle double-circles watermark */}
+          <Circle
+            cx="126"
+            cy="98"
+            r="56"
+            fill="none"
+            stroke="#CBD6EA"
+            strokeOpacity="0.10"
+            strokeWidth="3"
+          />
+          <Circle
+            cx="198"
+            cy="98"
+            r="56"
+            fill="none"
+            stroke="#CBD6EA"
+            strokeOpacity="0.10"
+            strokeWidth="3"
+          />
+          {/* Tiny banana-neon sparkles */}
           <Path
-            d="M28 32 L30 39 L37 41 L30 43 L28 50 L26 43 L19 41 L26 39 Z"
-            fill="#E4D64B"
+            d="M32 34 L34 40 L40 42 L34 44 L32 50 L30 44 L24 42 L30 40 Z"
+            fill="#EFE06B"
             opacity="0.88"
           />
           <Path
-            d="M276 34 L278 40 L284 42 L278 44 L276 50 L274 44 L268 42 L274 40 Z"
-            fill="#E4D64B"
+            d="M286 30 L288 36 L294 38 L288 40 L286 46 L284 40 L278 38 L284 36 Z"
+            fill="#EFE06B"
             opacity="0.85"
           />
-          <Circle cx="52" cy="154" r="3" fill="#EC73AE" opacity="0.75" />
-          <Circle cx="262" cy="148" r="3" fill="#B895FF" opacity="0.78" />
-          <Circle cx="70" cy="22" r="2.2" fill="#62C2CC" opacity="0.8" />
+          <Circle cx="52" cy="152" r="2.8" fill="#7DA6E8" opacity="0.7" />
+          <Circle cx="272" cy="148" r="2.8" fill="#F07CB5" opacity="0.7" />
         </Svg>
       </View>
 
       <Animated.View
-        style={{
-          opacity: enterAnim,
-          transform: [{ translateY }],
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
+        style={[
+          styles.charactersRow,
+          {
+            opacity: enterAnim,
+            transform: [{ translateY }],
+          },
+        ]}
       >
         <Image
-          source={SISTER_IMAGES.hero}
+          source={ART_IMAGES.minionBob}
+          style={styles.bobImage}
+          resizeMode="contain"
+        />
+        <Image
+          source={ART_IMAGES.heroSisters}
           style={styles.heroImage}
           resizeMode="contain"
         />
@@ -114,24 +171,27 @@ export const ThreeSistersBanner: React.FC = React.memo(() => {
   );
 });
 
+/**
+ * Cute Bob with Tim empty state illustration for Ate! and Favorites
+ */
 export const FluffyEmptyArt: React.FC = React.memo(() => (
   <View style={styles.emptyWrap}>
     <Svg
-      width={144}
-      height={144}
-      viewBox="0 0 144 144"
+      width={150}
+      height={150}
+      viewBox="0 0 150 150"
       style={StyleSheet.absoluteFill}
     >
       <Defs>
-        <RadialGradient id="emptyAgnesHalo" cx="50%" cy="50%" r="50%">
-          <Stop offset="0%" stopColor="#E4D64B" stopOpacity="0.30" />
-          <Stop offset="100%" stopColor="#E4D64B" stopOpacity="0" />
+        <RadialGradient id="emptyBobHalo" cx="50%" cy="50%" r="50%">
+          <Stop offset="0%" stopColor="#EFE06B" stopOpacity="0.32" />
+          <Stop offset="100%" stopColor="#EFE06B" stopOpacity="0" />
         </RadialGradient>
       </Defs>
-      <Circle cx="72" cy="72" r="64" fill="url(#emptyAgnesHalo)" />
+      <Circle cx="75" cy="75" r="68" fill="url(#emptyBobHalo)" />
     </Svg>
     <Image
-      source={SISTER_IMAGES.agnesFull}
+      source={ART_IMAGES.minionBob}
       style={styles.emptyImage}
       resizeMode="contain"
     />
@@ -142,14 +202,22 @@ const styles = StyleSheet.create({
   avatarRing: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.8,
-    borderColor: Colors.neonYellowBorder,
+    borderWidth: 2,
+    borderColor: Colors.goggleSilver,
+    overflow: 'hidden',
+  },
+  minionBadgeRing: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.bgCard,
+    borderWidth: 2,
+    borderColor: Colors.goggleSilver,
     overflow: 'hidden',
   },
   bannerWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    height: 205,
+    height: 196,
     width: '100%',
     position: 'relative',
   },
@@ -162,19 +230,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  charactersRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  bobImage: {
+    width: 112,
+    height: 122,
+    marginBottom: 8,
+    marginRight: -10,
+  },
   heroImage: {
-    width: 245,
-    height: 198,
+    width: 175,
+    height: 186,
   },
   emptyWrap: {
-    width: 144,
-    height: 144,
+    width: 150,
+    height: 150,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
   emptyImage: {
-    width: 128,
-    height: 132,
+    width: 126,
+    height: 130,
   },
 });

@@ -227,6 +227,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               setMenuFilter('all');
               onSelectRestaurant(null);
             }}
+            pullSide="left"
             style={styles.backBtn}
           >
             <Ionicons name="chevron-back" size={22} color={Colors.neonYellow} />
@@ -255,7 +256,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         >
           {/* Hero Info Card */}
           <LinearGradient
-            colors={['#252431', '#1A1A23']}
+            colors={['#202B48', '#151D33']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.restoHeroCard}
@@ -440,6 +441,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               setCatQuery('');
               onSelectCategory(null);
             }}
+            pullSide="left"
             style={styles.backBtn}
           >
             <Ionicons name="chevron-back" size={22} color={Colors.neonYellow} />
@@ -463,9 +465,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.catListContent}
         >
-          {/* Sister-themed Category Banner */}
+          {/* Denim-styled Category Banner */}
           <LinearGradient
-            colors={['#262534', '#1A1A23']}
+            colors={['#202B48', '#151D33']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.catBanner}
@@ -607,28 +609,34 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           </SpringButton>
         </View>
 
-        {/* Three Sisters Hero Card */}
+        {/* Unique Midnight-Denim Minions + Three Sisters Hero Card */}
         <LinearGradient
-          colors={['#252433', '#191922']}
+          colors={['#202C4A', '#141B2E']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.sistersCard}
         >
-          <ThreeSistersBanner />
+          <View style={styles.denimPocketInner}>
+            <ThreeSistersBanner />
 
-          <View style={styles.sistersFooter}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.sistersHeadline}>
-                Can't decide where to eat in Iloilo?
-              </Text>
-              <Text style={styles.sistersSub}>
-                Spin to pick tonight's Iloilo food date!
-              </Text>
+            <View style={styles.sistersFooter}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.sistersHeadline}>
+                  Can't decide where to eat in Iloilo?
+                </Text>
+                <Text style={styles.sistersSub}>
+                  Tap to pull tonight's Iloilo food date!
+                </Text>
+              </View>
+              <SpringButton
+                onPress={handleSurpriseDate}
+                pullSide="right"
+                style={styles.surpriseBtn}
+              >
+                <Ionicons name="dice" size={16} color={Colors.textOnYellow} />
+                <Text style={styles.surpriseBtnText}>Pick Date!</Text>
+              </SpringButton>
             </View>
-            <SpringButton onPress={handleSurpriseDate} style={styles.surpriseBtn}>
-              <Ionicons name="dice" size={16} color={Colors.textOnYellow} />
-              <Text style={styles.surpriseBtnText}>Pick Date!</Text>
-            </SpringButton>
           </View>
         </LinearGradient>
 
@@ -699,6 +707,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   <StaggerItem key={cat.id} index={idx} style={styles.catGridCell}>
                     <SpringButton
                       onPress={() => onSelectCategory(cat.id)}
+                      pullSide={idx % 2 === 0 ? 'left' : 'right'}
                       style={styles.catCard}
                     >
                       <View style={styles.catCardTop}>
@@ -797,11 +806,19 @@ const styles = StyleSheet.create({
     borderColor: Colors.gfSafeBorder,
   },
   sistersCard: {
-    borderRadius: 24,
-    padding: 16,
-    borderWidth: 1.5,
-    borderColor: Colors.neonYellowBorder,
+    borderRadius: 26,
+    padding: 8,
+    borderWidth: 1.6,
+    borderColor: Colors.goggleSilver,
     ...Shadows.neonSoft,
+  },
+  denimPocketInner: {
+    borderRadius: 20,
+    padding: 12,
+    borderWidth: 1.2,
+    borderStyle: 'dashed',
+    borderColor: Colors.denimStitch,
+    backgroundColor: 'rgba(15, 20, 34, 0.35)',
   },
   sistersBadgeRow: {
     flexDirection: 'row',
@@ -900,8 +917,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bgCard,
     borderRadius: 22,
     padding: 15,
-    borderWidth: 1.2,
-    borderColor: Colors.neonYellowBorder,
+    borderWidth: 1.4,
+    borderColor: Colors.goggleSilver,
     minHeight: 168,
     justifyContent: 'space-between',
     ...Shadows.card,
@@ -915,10 +932,10 @@ const styles = StyleSheet.create({
   catIconCircle: {
     width: 42,
     height: 42,
-    borderRadius: 14,
-    backgroundColor: Colors.neonYellowDim,
-    borderWidth: 1,
-    borderColor: Colors.neonYellowBorder,
+    borderRadius: 21,
+    backgroundColor: Colors.denimSoft,
+    borderWidth: 2,
+    borderColor: Colors.goggleSilver,
     alignItems: 'center',
     justifyContent: 'center',
   },

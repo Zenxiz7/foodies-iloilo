@@ -1,15 +1,159 @@
-import React, { useEffect, useRef } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 import {
   Animated,
   Easing,
+  Image,
   Platform,
   Pressable,
   StyleProp,
+  StyleSheet,
+  View,
   ViewStyle,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../theme/colors';
+
+const MINION_PULL_IMG = require('../../assets/minions/minion-pull.png');
+
+type PullSide = 'right' | 'left';
+
+interface MinionPullContextValue {
+  triggerPull: (side?: PullSide) => void;
+}
+
+const MinionPullContext = createContext<MinionPullContextValue>({
+  triggerPull: () => {},
+});
+
+export const useMinionPull = () => useContext(MinionPullContext);
+
+/**
+ * Renders a real 3D Minion peeking out from the screen edge and yanking an
+ * elastic banana-neon strap whenever a button or category is clicked!
+ * Zero continuous loops, pointerEvents="none", super lightweight 60fps.
+ */
+export const MinionPullProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const pullAnim = useRef(new Animated.Value(0)).current; // 0 = hidden, 1 = popped in & grabbing, 1.35 = tugging!
+  const sideRef = useRef<PullSide>('right');
+  const [side, setSide] = React.useState<PullSide>('right');
+  const activeAnim = useRef<Animated.CompositeAnimation | null>(null);
+
+  const triggerPull = useCallback(
+    (preferredSide?: PullSide) => {
+      const nextSide: PullSide =
+        preferredSide ?? (sideRef.current === 'right' ? 'left' : 'right');
+      sideRef.current = nextSide;
+      setSide(nextSide);
+
+      if (activeAnim.current) {
+        activeAnim.current.stop();
+      }
+      pullAnim.setValue(0);
+
+      activeAnim.current = Animated.sequence([
+        // 1. Pop in eagerly from edge
+        Animated.timing(pullAnim, {
+          toValue: 1,
+          duration: 130,
+          easing: Easing.out(Easing.back(1.6)),
+          useNativeDriver: true,
+        }),
+        // 2. Cheeky tug / pull motion!
+        Animated.timing(pullAnim, {
+          toValue: 1.35,
+          duration: 140,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
+        // 3. Snap back & zip out smoothly
+        Animated.timing(pullAnim, {
+          toValue: 0,
+          duration: 210,
+          easing: Easing.in(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ]);
+      activeAnim.current.start();
+    },
+    [pullAnim]
+  );
+
+  const isRight = side === 'right';
+
+  const translateX = pullAnim.interpolate({
+    inputRange: [0, 1, 1.35],
+    outputRange: isRight ? [120, 12, 34] : [-120, -12, -34],
+  });
+
+  const rotate = pullAnim.interpolate({
+    inputRange: [0, 1, 1.35],
+    outputRange: isRight
+      ? ['18deg', '-10deg', '14deg']
+      : ['-18deg', '10deg', '-14deg'],
+  });
+
+  const scale = pullAnim.interpolate({
+    inputRange: [0, 1, 1.35],
+    outputRange: [0.82, 1.04, 0.96],
+  });
+
+  const opacity = pullAnim.interpolate({
+    inputRange: [0, 0.15, 1, 1.35],
+    outputRange: [0, 1, 1, 1],
+  });
+
+  const strapScaleX = pullAnim.interpolate({
+    inputRange: [0, 1, 1.35],
+    outputRange: [0.1, 0.7, 1.25],
+  });
+
+  return (
+    <MinionPullContext.Provider value={{ triggerPull }}>
+      <View style={{ flex: 1 }}>
+        {children}
+
+        {/* Real 3D Minion Pull Overlay */}
+        <View
+          pointerEvents="none"
+          style={[
+            styles.overlayWrap,
+            isRight ? styles.overlayRight : styles.overlayLeft,
+          ]}
+        >
+          <Animated.View
+            style={[
+              styles.pullGroup,
+              !isRight && { flexDirection: 'row-reverse' },
+              {
+                opacity,
+                transform: [{ translateX }, { rotate }, { scale }],
+              },
+            ]}
+          >
+            {/* Elastic banana-neon pull strap */}
+            <Animated.View
+              style={[
+                styles.pullStrap,
+                { transform: [{ scaleX: strapScaleX }] },
+              ]}
+            />
+            <Image
+              source={MINION_PULL_IMG}
+              style={[
+                styles.minionPullImg,
+                !isRight && { transform: [{ scaleX: -1 }] },
+              ]}
+              resizeMode="contain"
+            />
+          </Animated.View>
+        </View>
+      </View>
+    </MinionPullContext.Provider>
+  );
+};
 
 interface SpringButtonProps {
   onPress?: () => void;
@@ -18,11 +162,14 @@ interface SpringButtonProps {
   disabled?: boolean;
   haptic?: boolean;
   scaleTo?: number;
+  minionPull?: boolean;
+  pullSide?: PullSide;
   accessibilityLabel?: string;
 }
 
 /**
- * Silky-smooth spring-animated pressable button with subtle haptic feedback
+ * Minion-inspired elastic pull button: tugs sideways slightly on press,
+ * rebounds with silky spring physics, and can summon our real Minion pull!
  */
 export const SpringButton: React.FC<SpringButtonProps> = ({
   onPress,
@@ -31,9 +178,13 @@ export const SpringButton: React.FC<SpringButtonProps> = ({
   disabled = false,
   haptic = true,
   scaleTo = 0.95,
+  minionPull = true,
+  pullSide,
   accessibilityLabel,
 }) => {
+  const { triggerPull } = useMinionPull();
   const scale = useRef(new Animated.Value(1)).current;
+  const tugX = useRef(new Animated.Value(0)).current;
   const opacity = useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
@@ -44,9 +195,15 @@ export const SpringButton: React.FC<SpringButtonProps> = ({
         bounciness: 6,
         useNativeDriver: true,
       }),
+      Animated.timing(tugX, {
+        toValue: pullSide === 'left' ? -5 : 5,
+        duration: 95,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
       Animated.timing(opacity, {
-        toValue: 0.86,
-        duration: 110,
+        toValue: 0.88,
+        duration: 95,
         useNativeDriver: true,
       }),
     ]).start();
@@ -56,13 +213,19 @@ export const SpringButton: React.FC<SpringButtonProps> = ({
     Animated.parallel([
       Animated.spring(scale, {
         toValue: 1,
-        speed: 26,
-        bounciness: 10,
+        speed: 24,
+        bounciness: 11,
+        useNativeDriver: true,
+      }),
+      Animated.spring(tugX, {
+        toValue: 0,
+        speed: 22,
+        bounciness: 12,
         useNativeDriver: true,
       }),
       Animated.timing(opacity, {
         toValue: 1,
-        duration: 150,
+        duration: 140,
         useNativeDriver: true,
       }),
     ]).start();
@@ -72,6 +235,9 @@ export const SpringButton: React.FC<SpringButtonProps> = ({
     if (disabled) return;
     if (haptic && Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
+    if (minionPull) {
+      triggerPull(pullSide);
     }
     onPress?.();
   };
@@ -84,7 +250,15 @@ export const SpringButton: React.FC<SpringButtonProps> = ({
       disabled={disabled}
       accessibilityLabel={accessibilityLabel}
     >
-      <Animated.View style={[style, { transform: [{ scale }], opacity }]}>
+      <Animated.View
+        style={[
+          style,
+          {
+            transform: [{ translateX: tugX }, { scale }],
+            opacity,
+          },
+        ]}
+      >
         {children}
       </Animated.View>
     </Pressable>
@@ -99,7 +273,7 @@ interface TransitionScreenProps {
 }
 
 /**
- * Smooth screen/category transition container (slide + fade + subtle scale)
+ * Smooth elastic screen/category pull-in transition
  */
 export const TransitionScreen: React.FC<TransitionScreenProps> = ({
   transitionKey,
@@ -113,7 +287,7 @@ export const TransitionScreen: React.FC<TransitionScreenProps> = ({
     anim.setValue(0);
     Animated.timing(anim, {
       toValue: 1,
-      duration: 210,
+      duration: 220,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
@@ -126,9 +300,9 @@ export const TransitionScreen: React.FC<TransitionScreenProps> = ({
 
   const translateX =
     direction === 'right'
-      ? anim.interpolate({ inputRange: [0, 1], outputRange: [22, 0] })
+      ? anim.interpolate({ inputRange: [0, 1], outputRange: [26, 0] })
       : direction === 'left'
-      ? anim.interpolate({ inputRange: [0, 1], outputRange: [-22, 0] })
+      ? anim.interpolate({ inputRange: [0, 1], outputRange: [-26, 0] })
       : 0;
 
   return (
@@ -153,9 +327,6 @@ interface StaggerItemProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/**
- * Staggered entrance animation for restaurant & category cards
- */
 export const StaggerItem: React.FC<StaggerItemProps> = ({
   children,
   style,
@@ -169,14 +340,12 @@ interface HeartButtonProps {
   size?: number;
 }
 
-/**
- * Animated bouncy Favorite heart button
- */
 export const HeartButton: React.FC<HeartButtonProps> = ({
   isFavorite,
   onToggle,
   size = 22,
 }) => {
+  const { triggerPull } = useMinionPull();
   const pop = useRef(new Animated.Value(1)).current;
 
   const handlePress = () => {
@@ -197,6 +366,9 @@ export const HeartButton: React.FC<HeartButtonProps> = ({
     if (Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     }
+    if (!isFavorite) {
+      triggerPull('right');
+    }
     onToggle();
   };
 
@@ -211,8 +383,8 @@ export const HeartButton: React.FC<HeartButtonProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: isFavorite ? Colors.heartBg : 'rgba(255,255,255,0.06)',
-        borderWidth: 1,
-        borderColor: isFavorite ? 'rgba(244, 91, 132, 0.45)' : Colors.border,
+        borderWidth: 1.4,
+        borderColor: isFavorite ? 'rgba(244, 99, 141, 0.48)' : Colors.goggleSilver,
       }}
       accessibilityLabel={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
     >
@@ -226,3 +398,33 @@ export const HeartButton: React.FC<HeartButtonProps> = ({
     </Pressable>
   );
 };
+
+const styles = StyleSheet.create({
+  overlayWrap: {
+    position: 'absolute',
+    bottom: 94,
+    zIndex: 999,
+  },
+  overlayRight: {
+    right: -6,
+  },
+  overlayLeft: {
+    left: -6,
+  },
+  pullGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  pullStrap: {
+    width: 34,
+    height: 5,
+    borderRadius: 999,
+    backgroundColor: Colors.neonYellow,
+    marginRight: -12,
+    opacity: 0.9,
+  },
+  minionPullImg: {
+    width: 84,
+    height: 84,
+  },
+});

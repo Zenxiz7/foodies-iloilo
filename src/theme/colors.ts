@@ -1,69 +1,75 @@
 export const Colors = {
-  // Deep cozy dark charcoal base so the yellow neon glows softly without hurting eyes
-  bg: '#121217',
-  bgElevated: '#1A1A22',
-  bgCard: '#21212C',
-  bgCardHover: '#292937',
-  bgModal: '#181820',
+  // Unique Midnight-Denim & Cozy Indigo base (Minions overall-inspired, sleek & NOT cliché!)
+  bg: '#0F1422',
+  bgElevated: '#161D31',
+  bgCard: '#1C253D',
+  bgCardHover: '#24304E',
+  bgModal: '#141B2D',
 
-  // Soft, muted Yellow Neon — vibrant & glowing, NOT blindingly bright
-  neonYellow: '#E4D64B',
-  neonYellowBright: '#EFE46A',
-  neonYellowSoft: '#C9BC3F',
-  neonYellowDim: 'rgba(228, 214, 75, 0.13)',
-  neonYellowBorder: 'rgba(228, 214, 75, 0.34)',
-  neonYellowGlow: 'rgba(228, 214, 75, 0.22)',
-  neonYellowDeep: '#323018',
+  // Soft Banana-Cream Neon — warm, buttery, easy on the eyes
+  neonYellow: '#EFE06B',
+  neonYellowBright: '#F6EB92',
+  neonYellowSoft: '#D5C75B',
+  neonYellowDim: 'rgba(239, 224, 107, 0.14)',
+  neonYellowBorder: 'rgba(239, 224, 107, 0.36)',
+  neonYellowGlow: 'rgba(239, 224, 107, 0.22)',
+  neonYellowDeep: '#33311A',
 
-  // Despicable Me Three Sisters signature subtle accents
-  margoTeal: '#62C2CC',
+  // Subtle Denim Stitch & Goggle-Silver accents
+  denimStitch: 'rgba(125, 166, 232, 0.30)',
+  denimSoft: 'rgba(92, 134, 206, 0.18)',
+  goggleSilver: 'rgba(206, 217, 236, 0.28)',
+  timBear: '#D69A6A',
+
+  // Soft complementary accents
+  margoTeal: '#67C6D0',
   margoPlum: '#B55B82',
-  edithPink: '#EC73AE',
+  edithPink: '#F07CB5',
   edithStripe: '#F6A8CE',
-  agnesLavender: '#B895FF',
+  agnesLavender: '#BCA0FF',
   agnesPeach: '#FFCA99',
 
   // Text hierarchy
-  textPrimary: '#F6F5EC',
-  textSecondary: '#B7B6A8',
-  textMuted: '#7E7D73',
-  textOnYellow: '#141418',
+  textPrimary: '#F7F6EE',
+  textSecondary: '#B5C0D8',
+  textMuted: '#7B87A4',
+  textOnYellow: '#121726',
 
   // Borders & Dividers
-  border: 'rgba(255, 255, 255, 0.08)',
-  borderLight: 'rgba(255, 255, 255, 0.14)',
+  border: 'rgba(180, 200, 236, 0.11)',
+  borderLight: 'rgba(180, 200, 236, 0.19)',
 
-  // Spicy & GF-Safe status colors
+  // Spicy / Non-Spicy status colors
   gfSafe: '#4ADE80',
-  gfSafeBg: 'rgba(74, 222, 128, 0.13)',
-  gfSafeBorder: 'rgba(74, 222, 128, 0.32)',
+  gfSafeBg: 'rgba(74, 222, 128, 0.14)',
+  gfSafeBorder: 'rgba(74, 222, 128, 0.34)',
 
   mildSpice: '#FBBF24',
-  mildSpiceBg: 'rgba(251, 191, 36, 0.14)',
-  mildSpiceBorder: 'rgba(251, 191, 36, 0.34)',
+  mildSpiceBg: 'rgba(251, 191, 36, 0.15)',
+  mildSpiceBorder: 'rgba(251, 191, 36, 0.36)',
 
   spicy: '#FB7185',
-  spicyBg: 'rgba(251, 113, 133, 0.15)',
-  spicyBorder: 'rgba(251, 113, 133, 0.38)',
+  spicyBg: 'rgba(251, 113, 133, 0.16)',
+  spicyBorder: 'rgba(251, 113, 133, 0.40)',
 
   // Heart / Favorite
-  heart: '#F45B84',
-  heartBg: 'rgba(244, 91, 132, 0.16)',
+  heart: '#F4638D',
+  heartBg: 'rgba(244, 99, 141, 0.18)',
 };
 
 export const Shadows = {
   neonSoft: {
-    shadowColor: '#E4D64B',
+    shadowColor: '#EFE06B',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.14,
+    shadowOpacity: 0.15,
     shadowRadius: 8,
     elevation: 4,
   },
   card: {
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowColor: '#060A14',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 5,
+    elevation: 3,
   },
 };
