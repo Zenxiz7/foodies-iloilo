@@ -14,6 +14,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { CATEGORIES, getCategoryMeta } from '../data';
 import { AddDishModal, AddSpotModal } from '../components/AddSpotDishModal';
+import { AgnesRandomRollModal } from '../components/AgnesRandomRollModal';
 import { CategoryId, MenuItem, Restaurant } from '../types';
 import { Colors, Shadows } from '../theme/colors';
 import { useFoodies } from '../context/FoodiesContext';
@@ -68,6 +69,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   const [menuFilter, setMenuFilter] = useState<MenuFilter>('all');
   const [addSpotOpen, setAddSpotOpen] = useState(false);
   const [addDishOpen, setAddDishOpen] = useState(false);
+  const [rollModalState, setRollModalState] = useState<{
+    open: boolean;
+    pool: Restaurant[];
+    scopeLabel: string;
+  }>({ open: false, pool: [], scopeLabel: 'All Iloilo' });
 
   // Always resolve the freshest restaurant object from SQLite state (so newly added dishes appear instantly)
   const activeRestaurant = useMemo(() => {
@@ -112,11 +118,21 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   };
 
   const handleSurpriseDate = () => {
-    const pool = restaurants;
+    if (restaurants.length === 0) return;
+    setRollModalState({
+      open: true,
+      pool: restaurants,
+      scopeLabel: 'All Iloilo',
+    });
+  };
+
+  const handleCategoryRandomRoll = (pool: Restaurant[], categoryTitle: string) => {
     if (pool.length === 0) return;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    onSelectCategory(pick.categoryId);
-    openRestaurant(pick);
+    setRollModalState({
+      open: true,
+      pool,
+      scopeLabel: categoryTitle,
+    });
   };
 
   // Global search results on home screen
@@ -470,20 +486,37 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.catListContent}
         >
-          {/* Yellow-Focused Minions Category Banner */}
+          {/* Yellow-Focused Minions Category Banner + Agnes Random Roll */}
           <LinearGradient
             colors={['#FFE96E', '#FFF6BE']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.catBanner}
           >
-            <CategoryMinion categoryId={selectedCategory} size={64} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.catBannerTitle}>{catMeta.title}</Text>
-              <Text style={styles.catBannerQuote}>{catMeta.sisterQuote}</Text>
-              <Text style={styles.catBannerSub}>{catMeta.subtitle}</Text>
+            <View style={styles.catBannerTopRow}>
+              <CategoryMinion categoryId={selectedCategory} size={64} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.catBannerTitle}>{catMeta.title}</Text>
+                <Text style={styles.catBannerQuote}>{catMeta.sisterQuote}</Text>
+                <Text style={styles.catBannerSub}>{catMeta.subtitle}</Text>
+              </View>
+              <SisterAvatar sister={catMeta.sister} size={40} />
             </View>
-            <SisterAvatar sister={catMeta.sister} size={40} />
+
+            <View style={styles.catBannerRollRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.catRollHeadline}>Can't pick in {catMeta.title}?</Text>
+                <Text style={styles.catRollSub}>Let Agnes roll a random spot for you!</Text>
+              </View>
+              <SpringButton
+                onPress={() => handleCategoryRandomRoll(rawList, catMeta.title)}
+                pullSide="right"
+                style={styles.catRollBtn}
+              >
+                <Ionicons name="dice" size={16} color={Colors.textOnYellow} />
+                <Text style={styles.catRollBtnText}>Random Roll!</Text>
+              </SpringButton>
+            </View>
           </LinearGradient>
 
           {/* Search inside Category */}
@@ -573,6 +606,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           categoryTitle={catMeta.title}
           onClose={() => setAddSpotOpen(false)}
           onSave={(newResto) => addCustomRestaurant(newResto)}
+        />
+
+        <AgnesRandomRollModal
+          visible={rollModalState.open}
+          pool={rollModalState.pool}
+          scopeLabel={rollModalState.scopeLabel}
+          onClose={() => setRollModalState((prev) => ({ ...prev, open: false }))}
+          onSelectRestaurant={(picked) => {
+            onSelectCategory(picked.categoryId);
+            openRestaurant(picked);
+          }}
         />
       </TransitionScreen>
     );
@@ -772,6 +816,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
         )}
         </View>
       </ScrollView>
+
+      <AgnesRandomRollModal
+        visible={rollModalState.open}
+        pool={rollModalState.pool}
+        scopeLabel={rollModalState.scopeLabel}
+        onClose={() => setRollModalState((prev) => ({ ...prev, open: false }))}
+        onSelectRestaurant={(picked) => {
+          onSelectCategory(picked.categoryId);
+          openRestaurant(picked);
+        }}
+      />
     </TransitionScreen>
   );
 };
@@ -1137,13 +1192,53 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   catBanner: {
+    flexDirection: 'column',
+    gap: 12,
+    padding: 15,
+    borderRadius: 22,
+    borderWidth: 1.4,
+    borderColor: Colors.neonYellowBorder,
+    ...Shadows.card,
+  },
+  catBannerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    padding: 16,
-    borderRadius: 22,
+    gap: 12,
+  },
+  catBannerRollRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingTop: 11,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(196, 152, 0, 0.24)',
+  },
+  catRollHeadline: {
+    color: Colors.textPrimary,
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
+  catRollSub: {
+    color: Colors.textSecondary,
+    fontSize: 11.5,
+    marginTop: 1,
+  },
+  catRollBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: Colors.neonYellow,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 14,
     borderWidth: 1.2,
-    borderColor: Colors.neonYellowBorder,
+    borderColor: 'rgba(154, 116, 0, 0.35)',
+    ...Shadows.card,
+  },
+  catRollBtnText: {
+    color: Colors.textOnYellow,
+    fontSize: 12.5,
+    fontWeight: '900',
   },
   catBannerTitle: {
     color: Colors.textPrimary,
