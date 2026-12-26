@@ -630,17 +630,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             </SpringButton>
           </View>
 
-          {/* Gru + Moon Heist Dashboard Hero Card */}
+          {/* Gru + Three Sisters + Minions & Giant Moon Dashboard Hero Card */}
           <View style={styles.sistersCard}>
-            <LinearGradient
-              colors={['#FFF5B8', '#FFFBE2', '#FFFFFF']}
-              locations={[0, 0.65, 1]}
-              start={{ x: 0.5, y: 0 }}
-              end={{ x: 0.5, y: 1 }}
-              style={styles.heroSceneGradient}
-            >
-              <ThreeSistersBanner />
-            </LinearGradient>
+            <ThreeSistersBanner />
 
             <View style={styles.sistersFooter}>
               <View style={{ flex: 1 }}>

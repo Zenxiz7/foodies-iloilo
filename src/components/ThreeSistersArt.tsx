@@ -1,23 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
-import Svg, {
-  Circle,
-  Defs,
-  Ellipse,
-  Line,
-  LinearGradient as SvgLinearGradient,
-  Path,
-  RadialGradient,
-  Stop,
-} from 'react-native-svg';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { CategoryId, SisterId } from '../types';
 
 const ART_IMAGES = {
   margo: require('../../assets/sisters/margo.png'),
   edith: require('../../assets/sisters/edith.png'),
   agnes: require('../../assets/sisters/agnes.png'),
-  gruFamily: require('../../assets/minions/gru-family.png'),
-  moon: require('../../assets/minions/moon.png'),
+  heroDashboard: require('../../assets/minions/hero-dashboard.jpg'),
   minionBob: require('../../assets/minions/minion-bob.png'),
   minionPull: require('../../assets/minions/minion-pull.png'),
   minionSquad: require('../../assets/minions/minions-squad.png'),
@@ -144,10 +134,9 @@ export const CategoryMinion: React.FC<{ categoryId: CategoryId; size?: number }>
 );
 
 /**
- * Dashboard Hero Scene:
- * - REAL 3D GRU holding his Shrink Ray + the real Three Sisters & stacked Minions (left)
- * - REAL GOLDEN FULL MOON glowing in the upper-right sky
- * - REAL 3D MINIONS TRIO below the Moon pulling taut heist ropes to steal THE MOON!
+ * Dashboard Hero Banner:
+ * Full-bleed 16:9 showcase featuring Real 3D Gru, the Three Sisters serving breakfast & coffee,
+ * the Minions squad, and the giant glowing Moon in the background — zero cropping!
  */
 export const ThreeSistersBanner: React.FC = React.memo(() => {
   const enterAnim = useRef(new Animated.Value(0)).current;
@@ -155,7 +144,7 @@ export const ThreeSistersBanner: React.FC = React.memo(() => {
   useEffect(() => {
     Animated.timing(enterAnim, {
       toValue: 1,
-      duration: 280,
+      duration: 240,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
@@ -163,202 +152,17 @@ export const ThreeSistersBanner: React.FC = React.memo(() => {
 
   const opacity = enterAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [0.85, 1],
-  });
-
-  const translateY = enterAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [6, 0],
+    outputRange: [0.88, 1],
   });
 
   return (
-    <View style={styles.bannerOuter}>
-      <Animated.View
-        style={[
-          styles.heistStage,
-          {
-            opacity,
-            transform: [{ translateY }],
-          },
-        ]}
-      >
-        {/* Background Lunar Glow, Twinkling Stars & Shrink-Ray Beam */}
-        <Svg
-          width={326}
-          height={224}
-          viewBox="0 0 326 224"
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        >
-          <Defs>
-            <RadialGradient id="moonHalo" cx="81%" cy="25%" r="36%">
-              <Stop offset="0%" stopColor="#FFE14D" stopOpacity="0.85" />
-              <Stop offset="55%" stopColor="#FFE97A" stopOpacity="0.34" />
-              <Stop offset="100%" stopColor="#FFFDF2" stopOpacity="0" />
-            </RadialGradient>
-            <RadialGradient id="gruGroundGlow" cx="26%" cy="88%" r="40%">
-              <Stop offset="0%" stopColor="#FFD93B" stopOpacity="0.32" />
-              <Stop offset="100%" stopColor="#FFFDF2" stopOpacity="0" />
-            </RadialGradient>
-            <SvgLinearGradient id="shrinkBeam" x1="0" y1="0" x2="1" y2="0.2">
-              <Stop offset="0%" stopColor="#FFBA08" stopOpacity="0.85" />
-              <Stop offset="100%" stopColor="#FFE97A" stopOpacity="0.18" />
-            </SvgLinearGradient>
-          </Defs>
-
-          {/* Soft golden moonlit aura & warm floor shadow (fits cleanly inside stage bounds) */}
-          <Circle cx="264" cy="58" r="56" fill="url(#moonHalo)" />
-          <Ellipse cx="96" cy="216" rx="88" ry="12" fill="url(#gruGroundGlow)" />
-          <Ellipse cx="240" cy="217" rx="76" ry="10" fill="url(#gruGroundGlow)" />
-
-          {/* Subtle golden Shrink-Ray aiming beam from Gru's ray gun toward the Moon */}
-          <Path
-            d="M124 34 L218 46 L218 70 L124 41 Z"
-            fill="url(#shrinkBeam)"
-          />
-          <Line
-            x1="125"
-            y1="37"
-            x2="218"
-            y2="58"
-            stroke="#E5A200"
-            strokeWidth="1.6"
-            strokeDasharray="4 4"
-            strokeOpacity="0.72"
-          />
-
-          {/* Sparkling golden stars around the Moon */}
-          <Path d="M182 16 L184 22 L190 24 L184 26 L182 32 L180 26 L174 24 L180 22 Z" fill="#D99B00" opacity="0.9" />
-          <Path d="M312 12 L313.5 16.5 L318 18 L313.5 19.5 L312 24 L310.5 19.5 L306 18 L310.5 16.5 Z" fill="#D99B00" opacity="0.85" />
-          <Path d="M204 92 L205.5 96 L209.5 97.5 L205.5 99 L204 103 L202.5 99 L198.5 97.5 L202.5 96 Z" fill="#E0A500" opacity="0.8" />
-          <Circle cx="164" cy="30" r="2.2" fill="#E0A500" opacity="0.7" />
-          <Circle cx="316" cy="100" r="2" fill="#E0A500" opacity="0.7" />
-        </Svg>
-
-        {/* THE REAL GOLDEN FULL MOON (top-right) */}
-        <Image
-          source={ART_IMAGES.moon}
-          style={styles.moonImage}
-          resizeMode="contain"
-        />
-
-        {/* Taut Braided Heist Ropes looped around the Moon into the Minions' raised gloved hands */}
-        <Svg
-          width={326}
-          height={224}
-          viewBox="0 0 326 224"
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        >
-          {/* Lasso harness band hugging the Moon */}
-          <Path
-            d="M220 66 Q264 86 308 64"
-            fill="none"
-            stroke="#8B5A2B"
-            strokeWidth="3.4"
-            strokeLinecap="round"
-          />
-          <Path
-            d="M220 66 Q264 86 308 64"
-            fill="none"
-            stroke="#E8B968"
-            strokeWidth="1.4"
-            strokeDasharray="4 3"
-            strokeLinecap="round"
-          />
-          <Path
-            d="M225 46 Q264 60 304 46"
-            fill="none"
-            stroke="#8B5A2B"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeOpacity="0.8"
-          />
-
-          {/* Rope 1: Moon left-bottom -> Stuart & Kevin's joined raised hands */}
-          <Line
-            x1="234"
-            y1="75"
-            x2="215"
-            y2="177"
-            stroke="#7A4B1F"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-          <Line
-            x1="234"
-            y1="75"
-            x2="215"
-            y2="177"
-            stroke="#E6B86A"
-            strokeWidth="1.3"
-            strokeDasharray="4 3"
-            strokeLinecap="round"
-          />
-
-          {/* Rope 2: Moon center-bottom -> Kevin & Bob's joined raised hands */}
-          <Line
-            x1="264"
-            y1="78"
-            x2="262"
-            y2="180"
-            stroke="#7A4B1F"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-          <Line
-            x1="264"
-            y1="78"
-            x2="262"
-            y2="180"
-            stroke="#E6B86A"
-            strokeWidth="1.3"
-            strokeDasharray="4 3"
-            strokeLinecap="round"
-          />
-
-          {/* Rope 3: Moon right-bottom -> Bob's raised right hand */}
-          <Line
-            x1="295"
-            y1="73"
-            x2="314"
-            y2="184"
-            stroke="#7A4B1F"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          <Line
-            x1="295"
-            y1="73"
-            x2="314"
-            y2="184"
-            stroke="#E6B86A"
-            strokeWidth="1.2"
-            strokeDasharray="4 3"
-            strokeLinecap="round"
-          />
-
-          {/* Rope knot accents where ropes tie to the Moon lasso */}
-          <Circle cx="234" cy="75" r="3.4" fill="#6E4118" stroke="#E8B968" strokeWidth="1" />
-          <Circle cx="264" cy="78" r="3.4" fill="#6E4118" stroke="#E8B968" strokeWidth="1" />
-          <Circle cx="295" cy="73" r="3.4" fill="#6E4118" stroke="#E8B968" strokeWidth="1" />
-        </Svg>
-
-        {/* REAL 3D GRU + THREE SISTERS + 3 STACKED MINIONS (left side, 100% uncropped) */}
-        <Image
-          source={ART_IMAGES.gruFamily}
-          style={styles.gruFamilyImage}
-          resizeMode="contain"
-        />
-
-        {/* REAL 3D MINIONS TRIO BELOW THE MOON GRIPPING THE ROPES */}
-        <Image
-          source={ART_IMAGES.minionTrio}
-          style={styles.pullingMinionsImage}
-          resizeMode="contain"
-        />
-      </Animated.View>
-    </View>
+    <Animated.View style={[styles.heroBannerWrap, { opacity }]}>
+      <Image
+        source={ART_IMAGES.heroDashboard}
+        style={styles.heroBannerImage}
+        resizeMode="cover"
+      />
+    </Animated.View>
   );
 });
 
@@ -416,37 +220,14 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     minHeight: 60,
   },
-  bannerOuter: {
+  heroBannerWrap: {
     width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: 4,
+    aspectRatio: 16 / 9,
+    backgroundColor: '#0E4E86',
   },
-  heistStage: {
-    width: 326,
-    height: 224,
-    position: 'relative',
-  },
-  moonImage: {
-    position: 'absolute',
-    top: 12,
-    right: 14,
-    width: 94,
-    height: 94,
-  },
-  gruFamilyImage: {
-    position: 'absolute',
-    left: 2,
-    bottom: 2,
-    width: 148,
-    height: 218,
-  },
-  pullingMinionsImage: {
-    position: 'absolute',
-    right: 2,
-    bottom: 4,
-    width: 168,
-    height: 86,
+  heroBannerImage: {
+    width: '100%',
+    height: '100%',
   },
   emptyWrap: {
     width: 154,
