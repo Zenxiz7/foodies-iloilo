@@ -585,48 +585,62 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     <TransitionScreen transitionKey="home-categories" direction="left">
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.homeContent}
+        style={styles.homeScroll}
+        contentContainerStyle={styles.homeScrollContent}
       >
-        {/* Top Minion-Goggle Wordmark + Non-Spicy Icon Switch */}
-        <View style={styles.brandHeader}>
-          <View style={styles.brandLeftRow}>
-            <MinionBadge size={44} variant="bob" />
-            <View>
-              <View style={styles.brandTitleRow}>
-                <Text style={styles.brandTitle}>Foodies!</Text>
-                <View style={styles.iloiloPill}>
-                  <Ionicons name="location" size={11} color={Colors.textOnYellow} />
-                  <Text style={styles.iloiloPillText}>ILOILO</Text>
+        {/* Smooth Sunlit Yellow Top Backdrop fading cleanly into warm white */}
+        <LinearGradient
+          colors={['#FFE148', '#FFF2A6', '#FFFBE6']}
+          locations={[0, 0.58, 1]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={styles.exploreTopWash}
+          pointerEvents="none"
+        />
+
+        <View style={styles.homeContent}>
+          {/* Top Minion-Goggle Wordmark + Non-Spicy Icon Switch */}
+          <View style={styles.brandHeader}>
+            <View style={styles.brandLeftRow}>
+              <MinionBadge size={44} variant="bob" />
+              <View>
+                <View style={styles.brandTitleRow}>
+                  <Text style={styles.brandTitle}>Foodies!</Text>
+                  <View style={styles.iloiloPill}>
+                    <Ionicons name="location" size={11} color={Colors.textOnYellow} />
+                    <Text style={styles.iloiloPillText}>ILOILO</Text>
+                  </View>
                 </View>
+                <Text style={styles.brandSubtitle}>
+                  {restaurants.length} Iloilo spots • SQLite
+                </Text>
               </View>
-              <Text style={styles.brandSubtitle}>
-                {restaurants.length} Iloilo spots • SQLite
-              </Text>
             </View>
+
+            <SpringButton
+              onPress={toggleGfSafeOnly}
+              style={[styles.gfSwitchBtn, gfSafeOnly && styles.gfSwitchBtnActive]}
+              accessibilityLabel={gfSafeOnly ? 'Non-spicy filter on' : 'Toggle non-spicy filter'}
+            >
+              <Ionicons
+                name={gfSafeOnly ? 'shield-checkmark' : 'flame-outline'}
+                size={18}
+                color={gfSafeOnly ? Colors.gfSafe : Colors.neonYellowSoft}
+              />
+            </SpringButton>
           </View>
 
-          <SpringButton
-            onPress={toggleGfSafeOnly}
-            style={[styles.gfSwitchBtn, gfSafeOnly && styles.gfSwitchBtnActive]}
-            accessibilityLabel={gfSafeOnly ? 'Non-spicy filter on' : 'Toggle non-spicy filter'}
-          >
-            <Ionicons
-              name={gfSafeOnly ? 'shield-checkmark' : 'flame-outline'}
-              size={18}
-              color={gfSafeOnly ? Colors.gfSafe : Colors.neonYellowSoft}
-            />
-          </SpringButton>
-        </View>
-
-        {/* Sunny Yellow-Focused Hero Card */}
-        <LinearGradient
-          colors={['#FFE863', '#F5D633']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.sistersCard}
-        >
-          <View style={styles.denimPocketInner}>
-            <ThreeSistersBanner />
+          {/* Gru + Moon Heist Dashboard Hero Card */}
+          <View style={styles.sistersCard}>
+            <LinearGradient
+              colors={['#FFF5B8', '#FFFBE2', '#FFFFFF']}
+              locations={[0, 0.65, 1]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              style={styles.heroSceneGradient}
+            >
+              <ThreeSistersBanner />
+            </LinearGradient>
 
             <View style={styles.sistersFooter}>
               <View style={{ flex: 1 }}>
@@ -647,7 +661,6 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </SpringButton>
             </View>
           </View>
-        </LinearGradient>
 
         {/* Minion Goggle-Styled Search Bar */}
         <View style={styles.searchOuter}>
@@ -755,8 +768,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                             />
                           </View>
                         </View>
-                        {/* Real 3D Minion peeking right inside each category card! */}
-                        <CategoryMinion categoryId={cat.id} size={58} />
+                        {/* Whole, uncropped Real 3D Minion inside each category card */}
+                        <CategoryMinion categoryId={cat.id} />
                       </View>
                     </SpringButton>
                   </StaggerItem>
@@ -765,16 +778,34 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             </View>
           </View>
         )}
+        </View>
       </ScrollView>
     </TransitionScreen>
   );
 };
 
 const styles = StyleSheet.create({
-  homeContent: {
-    paddingHorizontal: 18,
-    paddingTop: 10,
+  homeScroll: {
+    flex: 1,
+    backgroundColor: Colors.bg,
+  },
+  homeScrollContent: {
+    position: 'relative',
     paddingBottom: 110,
+  },
+  exploreTopWash: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 310,
+  },
+  homeContent: {
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
+    paddingHorizontal: 18,
+    paddingTop: 12,
     gap: 16,
   },
   brandHeader: {
@@ -834,18 +865,16 @@ const styles = StyleSheet.create({
   },
   sistersCard: {
     borderRadius: 26,
-    padding: 8,
-    borderWidth: 1.6,
+    backgroundColor: Colors.bgCard,
+    borderWidth: 1.8,
     borderColor: Colors.neonYellowBorder,
+    overflow: 'hidden',
     ...Shadows.neonSoft,
   },
-  denimPocketInner: {
-    borderRadius: 20,
-    padding: 12,
-    borderWidth: 1.4,
-    borderStyle: 'dashed',
-    borderColor: Colors.denimStitch,
-    backgroundColor: 'rgba(255, 253, 242, 0.84)',
+  heroSceneGradient: {
+    paddingHorizontal: 10,
+    paddingTop: 8,
+    paddingBottom: 4,
   },
   sistersBadgeRow: {
     flexDirection: 'row',
@@ -869,10 +898,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginTop: 4,
-    paddingTop: 10,
+    paddingHorizontal: 15,
+    paddingVertical: 13,
+    backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: 'rgba(224, 178, 12, 0.22)',
   },
   sistersHeadline: {
     color: Colors.textPrimary,
@@ -946,22 +976,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
+    alignItems: 'stretch',
     rowGap: 12,
   },
   catGridCell: {
     width: '48.2%',
   },
   catCard: {
+    flex: 1,
     backgroundColor: Colors.bgCard,
     borderRadius: 22,
     paddingHorizontal: 13,
     paddingTop: 13,
-    paddingBottom: 8,
-    borderWidth: 1.8,
+    paddingBottom: 10,
+    borderWidth: 1.6,
     borderColor: Colors.neonYellowBorder,
-    minHeight: 184,
+    minHeight: 196,
     justifyContent: 'space-between',
-    overflow: 'hidden',
     ...Shadows.card,
   },
   catCardTop: {

@@ -1,24 +1,24 @@
 export const Colors = {
-  // Sunny, warm Yellow-focused canvas paired with crisp cream-white cards (not blinding!)
-  bg: '#FBF0A8',
-  bgElevated: '#FFF9D6',
-  bgCard: '#FFFDF4',
-  bgCardHover: '#FFF7C2',
-  bgModal: '#FFFBE2',
+  // Clean warm sunlit-ivory & banana-yellow theme (cohesive, modern & easy on the eyes!)
+  bg: '#FFFBE6',
+  bgElevated: '#FFF6CC',
+  bgCard: '#FFFFFF',
+  bgCardHover: '#FFF9D6',
+  bgModal: '#FFFDF2',
 
   // Vibrant Soft Neon-Banana Yellow accents
-  neonYellow: '#F6D938',
-  neonYellowBright: '#FFE85E',
-  neonYellowSoft: '#967600', // Deep rich honey-gold for high-contrast yellow labels
-  neonYellowDim: '#FFF2A6',
-  neonYellowBorder: 'rgba(196, 160, 10, 0.55)',
-  neonYellowGlow: 'rgba(246, 217, 56, 0.48)',
-  neonYellowDeep: '#F8E36C',
+  neonYellow: '#FFD93B',
+  neonYellowBright: '#FFE866',
+  neonYellowSoft: '#9A7400', // Rich honey-gold for high-contrast labels on white/yellow
+  neonYellowDim: '#FFF3B0',
+  neonYellowBorder: 'rgba(224, 178, 12, 0.42)',
+  neonYellowGlow: 'rgba(255, 217, 59, 0.36)',
+  neonYellowDeep: '#FFDF4D',
 
   // Sunny Stitch & Goggle accents
-  denimStitch: 'rgba(176, 138, 0, 0.52)',
-  denimSoft: '#F9E154',
-  goggleSilver: 'rgba(186, 152, 18, 0.48)',
+  denimStitch: 'rgba(204, 158, 0, 0.40)',
+  denimSoft: '#FFE866',
+  goggleSilver: 'rgba(166, 174, 188, 0.55)',
   timBear: '#B87645',
 
   // Soft complementary accents

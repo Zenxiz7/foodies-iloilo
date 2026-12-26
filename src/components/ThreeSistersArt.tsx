@@ -1,31 +1,43 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, {
+  Circle,
+  Defs,
+  Ellipse,
+  Line,
+  LinearGradient as SvgLinearGradient,
+  Path,
+  RadialGradient,
+  Stop,
+} from 'react-native-svg';
 import { CategoryId, SisterId } from '../types';
-import { Colors } from '../theme/colors';
 
 const ART_IMAGES = {
   margo: require('../../assets/sisters/margo.png'),
   edith: require('../../assets/sisters/edith.png'),
   agnes: require('../../assets/sisters/agnes.png'),
-  heroSisters: require('../../assets/sisters/sisters-hero.png'),
+  gruFamily: require('../../assets/minions/gru-family.png'),
+  moon: require('../../assets/minions/moon.png'),
   minionBob: require('../../assets/minions/minion-bob.png'),
   minionPull: require('../../assets/minions/minion-pull.png'),
   minionSquad: require('../../assets/minions/minions-squad.png'),
-  minionStuart: require('../../assets/minions/minion-stuart.png'),
-  minionTall: require('../../assets/minions/minion-tall.png'),
-  minionGrumpy: require('../../assets/minions/minion-grumpy.png'),
-  minionHungry: require('../../assets/minions/minion-hungry.png'),
-  minionKevin: require('../../assets/minions/minion-kevin.png'),
+  minionTrio: require('../../assets/minions/minion-trio.png'),
+  minionBananaPile: require('../../assets/minions/minion-banana-pile.png'),
+  minionStuartFull: require('../../assets/minions/minion-stuart-full.png'),
+  minionBananaJump: require('../../assets/minions/minion-banana-jump.png'),
 };
 
-const CATEGORY_MINION_MAP: Record<CategoryId, number> = {
-  cafes: ART_IMAGES.minionBob,
-  'fast-food': ART_IMAGES.minionHungry,
-  resto: ART_IMAGES.minionTall,
-  karindiryas: ART_IMAGES.minionStuart,
-  'samgyup-wings': ART_IMAGES.minionGrumpy,
-  'hotpot-ramen': ART_IMAGES.minionKevin,
+// Every single category uses a 100% WHOLE, UNCROPPED full-body 3D Minion (or full Minion squad)
+const CATEGORY_MINION_MAP: Record<
+  CategoryId,
+  { src: number; width: number; height: number }
+> = {
+  cafes: { src: ART_IMAGES.minionBob, width: 62, height: 62 },
+  'fast-food': { src: ART_IMAGES.minionBananaJump, width: 62, height: 64 },
+  resto: { src: ART_IMAGES.minionTrio, width: 92, height: 54 },
+  karindiryas: { src: ART_IMAGES.minionBananaPile, width: 84, height: 56 },
+  'samgyup-wings': { src: ART_IMAGES.minionStuartFull, width: 54, height: 64 },
+  'hotpot-ramen': { src: ART_IMAGES.minionSquad, width: 96, height: 54 },
 };
 
 /**
@@ -67,7 +79,7 @@ export const SisterAvatar: React.FC<{ sister: SisterId; size?: number }> = React
 );
 
 /**
- * Real 3D Minion inside a metallic silver Minion Goggle badge (for headers!)
+ * Whole, uncropped Real 3D Minion inside a metallic silver Minion Goggle badge (for headers)
  */
 export const MinionBadge: React.FC<{
   size?: number;
@@ -75,11 +87,11 @@ export const MinionBadge: React.FC<{
 }> = React.memo(({ size = 46, variant = 'bob' }) => {
   const src =
     variant === 'hungry'
-      ? ART_IMAGES.minionHungry
+      ? ART_IMAGES.minionBananaJump
       : variant === 'stuart'
-      ? ART_IMAGES.minionStuart
+      ? ART_IMAGES.minionStuartFull
       : variant === 'tall'
-      ? ART_IMAGES.minionTall
+      ? ART_IMAGES.minionPull
       : ART_IMAGES.minionBob;
 
   return (
@@ -98,8 +110,8 @@ export const MinionBadge: React.FC<{
         <Image
           source={src}
           style={{
-            width: size - 6,
-            height: size - 6,
+            width: size - 10,
+            height: size - 10,
           }}
           resizeMode="contain"
         />
@@ -110,83 +122,239 @@ export const MinionBadge: React.FC<{
 });
 
 /**
- * Unique Real 3D Minion character for each Iloilo Category Card
+ * Whole, uncropped Real 3D Minion (or full Minion group) for each Iloilo Category Card
  */
 export const CategoryMinion: React.FC<{ categoryId: CategoryId; size?: number }> = React.memo(
-  ({ categoryId, size = 56 }) => (
-    <Image
-      source={CATEGORY_MINION_MAP[categoryId]}
-      style={{ width: size, height: size }}
-      resizeMode="contain"
-    />
-  )
+  ({ categoryId, size }) => {
+    const cfg = CATEGORY_MINION_MAP[categoryId];
+    const ratio = size ? size / 60 : 1;
+    return (
+      <View style={styles.catMinionBox}>
+        <Image
+          source={cfg.src}
+          style={{
+            width: Math.round(cfg.width * ratio),
+            height: Math.round(cfg.height * ratio),
+          }}
+          resizeMode="contain"
+        />
+      </View>
+    );
+  }
 );
 
 /**
- * Hero Banner featuring the REAL 5-Minion Squad right up front
- * alongside the real Three Sisters jumping above them, framed by a subtle
- * Minion goggle strap & sunny yellow-cream glow!
+ * Dashboard Hero Scene:
+ * - REAL 3D GRU holding his Shrink Ray + the real Three Sisters & stacked Minions (left)
+ * - REAL GOLDEN FULL MOON glowing in the upper-right sky
+ * - REAL 3D MINIONS TRIO below the Moon pulling taut heist ropes to steal THE MOON!
  */
 export const ThreeSistersBanner: React.FC = React.memo(() => {
-  const enterAnim = useRef(new Animated.Value(0.88)).current;
+  const enterAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.timing(enterAnim, {
       toValue: 1,
-      duration: 240,
+      duration: 280,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
   }, [enterAnim]);
 
+  const opacity = enterAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.85, 1],
+  });
+
   const translateY = enterAnim.interpolate({
-    inputRange: [0.88, 1],
+    inputRange: [0, 1],
     outputRange: [6, 0],
   });
 
   return (
-    <View style={styles.bannerWrap}>
-      {/* Minion Goggle Strap + Sunny Banana Glow behind the squad */}
-      <View style={styles.haloCenterWrap} pointerEvents="none">
-        <Svg width={330} height={210} viewBox="0 0 330 210">
-          <Defs>
-            <RadialGradient id="bananaHalo" cx="50%" cy="54%" r="52%">
-              <Stop offset="0%" stopColor="#FFE140" stopOpacity="0.62" />
-              <Stop offset="62%" stopColor="#FFF099" stopOpacity="0.28" />
-              <Stop offset="100%" stopColor="#FFFDF2" stopOpacity="0" />
-            </RadialGradient>
-          </Defs>
-          <Ellipse cx="165" cy="108" rx="158" ry="92" fill="url(#bananaHalo)" />
-          {/* Subtle Minion Goggle Strap band across center */}
-          <Rect x="0" y="96" width="330" height="16" rx="4" fill="#232018" opacity="0.08" />
-          {/* Metallic silver double-goggle lenses watermark */}
-          <Circle cx="128" cy="104" r="56" fill="#FFFFFF" fillOpacity="0.35" stroke="#B6BCC7" strokeWidth="6" strokeOpacity="0.45" />
-          <Circle cx="202" cy="104" r="56" fill="#FFFFFF" fillOpacity="0.35" stroke="#B6BCC7" strokeWidth="6" strokeOpacity="0.45" />
-          {/* Sparkles */}
-          <Path d="M26 26 L28 32 L34 34 L28 36 L26 42 L24 36 L18 34 L24 32 Z" fill="#D4AC0D" opacity="0.9" />
-          <Path d="M300 24 L302 30 L308 32 L302 34 L300 40 L298 34 L292 32 L298 30 Z" fill="#D4AC0D" opacity="0.9" />
-        </Svg>
-      </View>
-
+    <View style={styles.bannerOuter}>
       <Animated.View
         style={[
-          styles.squadStage,
+          styles.heistStage,
           {
-            opacity: enterAnim,
+            opacity,
             transform: [{ translateY }],
           },
         ]}
       >
-        {/* Real Three Sisters jumping cheerfully behind the Minions */}
+        {/* Background Lunar Glow, Twinkling Stars & Shrink-Ray Beam */}
+        <Svg
+          width={326}
+          height={224}
+          viewBox="0 0 326 224"
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        >
+          <Defs>
+            <RadialGradient id="moonHalo" cx="81%" cy="25%" r="36%">
+              <Stop offset="0%" stopColor="#FFE14D" stopOpacity="0.85" />
+              <Stop offset="55%" stopColor="#FFE97A" stopOpacity="0.34" />
+              <Stop offset="100%" stopColor="#FFFDF2" stopOpacity="0" />
+            </RadialGradient>
+            <RadialGradient id="gruGroundGlow" cx="26%" cy="88%" r="40%">
+              <Stop offset="0%" stopColor="#FFD93B" stopOpacity="0.32" />
+              <Stop offset="100%" stopColor="#FFFDF2" stopOpacity="0" />
+            </RadialGradient>
+            <SvgLinearGradient id="shrinkBeam" x1="0" y1="0" x2="1" y2="0.2">
+              <Stop offset="0%" stopColor="#FFBA08" stopOpacity="0.85" />
+              <Stop offset="100%" stopColor="#FFE97A" stopOpacity="0.18" />
+            </SvgLinearGradient>
+          </Defs>
+
+          {/* Soft golden moonlit aura & warm floor shadow (fits cleanly inside stage bounds) */}
+          <Circle cx="264" cy="58" r="56" fill="url(#moonHalo)" />
+          <Ellipse cx="96" cy="216" rx="88" ry="12" fill="url(#gruGroundGlow)" />
+          <Ellipse cx="240" cy="217" rx="76" ry="10" fill="url(#gruGroundGlow)" />
+
+          {/* Subtle golden Shrink-Ray aiming beam from Gru's ray gun toward the Moon */}
+          <Path
+            d="M124 34 L218 46 L218 70 L124 41 Z"
+            fill="url(#shrinkBeam)"
+          />
+          <Line
+            x1="125"
+            y1="37"
+            x2="218"
+            y2="58"
+            stroke="#E5A200"
+            strokeWidth="1.6"
+            strokeDasharray="4 4"
+            strokeOpacity="0.72"
+          />
+
+          {/* Sparkling golden stars around the Moon */}
+          <Path d="M182 16 L184 22 L190 24 L184 26 L182 32 L180 26 L174 24 L180 22 Z" fill="#D99B00" opacity="0.9" />
+          <Path d="M312 12 L313.5 16.5 L318 18 L313.5 19.5 L312 24 L310.5 19.5 L306 18 L310.5 16.5 Z" fill="#D99B00" opacity="0.85" />
+          <Path d="M204 92 L205.5 96 L209.5 97.5 L205.5 99 L204 103 L202.5 99 L198.5 97.5 L202.5 96 Z" fill="#E0A500" opacity="0.8" />
+          <Circle cx="164" cy="30" r="2.2" fill="#E0A500" opacity="0.7" />
+          <Circle cx="316" cy="100" r="2" fill="#E0A500" opacity="0.7" />
+        </Svg>
+
+        {/* THE REAL GOLDEN FULL MOON (top-right) */}
         <Image
-          source={ART_IMAGES.heroSisters}
-          style={styles.sistersTopImage}
+          source={ART_IMAGES.moon}
+          style={styles.moonImage}
           resizeMode="contain"
         />
-        {/* Real 5-Minion Squad front and center! */}
+
+        {/* Taut Braided Heist Ropes looped around the Moon into the Minions' raised gloved hands */}
+        <Svg
+          width={326}
+          height={224}
+          viewBox="0 0 326 224"
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        >
+          {/* Lasso harness band hugging the Moon */}
+          <Path
+            d="M220 66 Q264 86 308 64"
+            fill="none"
+            stroke="#8B5A2B"
+            strokeWidth="3.4"
+            strokeLinecap="round"
+          />
+          <Path
+            d="M220 66 Q264 86 308 64"
+            fill="none"
+            stroke="#E8B968"
+            strokeWidth="1.4"
+            strokeDasharray="4 3"
+            strokeLinecap="round"
+          />
+          <Path
+            d="M225 46 Q264 60 304 46"
+            fill="none"
+            stroke="#8B5A2B"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeOpacity="0.8"
+          />
+
+          {/* Rope 1: Moon left-bottom -> Stuart & Kevin's joined raised hands */}
+          <Line
+            x1="234"
+            y1="75"
+            x2="215"
+            y2="177"
+            stroke="#7A4B1F"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+          <Line
+            x1="234"
+            y1="75"
+            x2="215"
+            y2="177"
+            stroke="#E6B86A"
+            strokeWidth="1.3"
+            strokeDasharray="4 3"
+            strokeLinecap="round"
+          />
+
+          {/* Rope 2: Moon center-bottom -> Kevin & Bob's joined raised hands */}
+          <Line
+            x1="264"
+            y1="78"
+            x2="262"
+            y2="180"
+            stroke="#7A4B1F"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+          <Line
+            x1="264"
+            y1="78"
+            x2="262"
+            y2="180"
+            stroke="#E6B86A"
+            strokeWidth="1.3"
+            strokeDasharray="4 3"
+            strokeLinecap="round"
+          />
+
+          {/* Rope 3: Moon right-bottom -> Bob's raised right hand */}
+          <Line
+            x1="295"
+            y1="73"
+            x2="314"
+            y2="184"
+            stroke="#7A4B1F"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <Line
+            x1="295"
+            y1="73"
+            x2="314"
+            y2="184"
+            stroke="#E6B86A"
+            strokeWidth="1.2"
+            strokeDasharray="4 3"
+            strokeLinecap="round"
+          />
+
+          {/* Rope knot accents where ropes tie to the Moon lasso */}
+          <Circle cx="234" cy="75" r="3.4" fill="#6E4118" stroke="#E8B968" strokeWidth="1" />
+          <Circle cx="264" cy="78" r="3.4" fill="#6E4118" stroke="#E8B968" strokeWidth="1" />
+          <Circle cx="295" cy="73" r="3.4" fill="#6E4118" stroke="#E8B968" strokeWidth="1" />
+        </Svg>
+
+        {/* REAL 3D GRU + THREE SISTERS + 3 STACKED MINIONS (left side, 100% uncropped) */}
         <Image
-          source={ART_IMAGES.minionSquad}
-          style={styles.squadFrontImage}
+          source={ART_IMAGES.gruFamily}
+          style={styles.gruFamilyImage}
+          resizeMode="contain"
+        />
+
+        {/* REAL 3D MINIONS TRIO BELOW THE MOON GRIPPING THE ROPES */}
+        <Image
+          source={ART_IMAGES.minionTrio}
+          style={styles.pullingMinionsImage}
           resizeMode="contain"
         />
       </Animated.View>
@@ -195,7 +363,7 @@ export const ThreeSistersBanner: React.FC = React.memo(() => {
 });
 
 /**
- * Cute Bob with Tim empty state illustration for Ate! and Favorites
+ * Cute whole Bob with Tim empty state illustration for Ate! and Favorites
  */
 export const FluffyEmptyArt: React.FC = React.memo(() => (
   <View style={styles.emptyWrap}>
@@ -238,46 +406,47 @@ const styles = StyleSheet.create({
   minionGoggleRing: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFF9D6',
+    backgroundColor: '#FFFFFF',
     borderWidth: 3,
     borderColor: '#AEB6C4',
     overflow: 'hidden',
   },
-  bannerWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 210,
-    width: '100%',
-    position: 'relative',
-  },
-  haloCenterWrap: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  squadStage: {
-    width: '100%',
-    height: 206,
-    alignItems: 'center',
+  catMinionBox: {
+    alignItems: 'flex-end',
     justifyContent: 'flex-end',
+    minHeight: 60,
+  },
+  bannerOuter: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 4,
+  },
+  heistStage: {
+    width: 326,
+    height: 224,
     position: 'relative',
   },
-  sistersTopImage: {
+  moonImage: {
     position: 'absolute',
-    top: 0,
-    right: 12,
-    width: 118,
-    height: 132,
+    top: 12,
+    right: 14,
+    width: 94,
+    height: 94,
   },
-  squadFrontImage: {
-    width: 265,
-    height: 142,
-    marginBottom: 2,
-    marginRight: 26,
+  gruFamilyImage: {
+    position: 'absolute',
+    left: 2,
+    bottom: 2,
+    width: 148,
+    height: 218,
+  },
+  pullingMinionsImage: {
+    position: 'absolute',
+    right: 2,
+    bottom: 4,
+    width: 168,
+    height: 86,
   },
   emptyWrap: {
     width: 154,
@@ -287,7 +456,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   emptyImage: {
-    width: 126,
-    height: 130,
+    width: 120,
+    height: 124,
   },
 });
