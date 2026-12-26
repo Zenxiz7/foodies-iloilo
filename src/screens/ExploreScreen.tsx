@@ -1,12 +1,15 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Alert,
   Image,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import {
@@ -15,7 +18,6 @@ import {
   getCategoryMeta,
   getRestaurantsByCategory,
 } from '../data';
-import { getFoodPhoto } from '../data/foodImages';
 import { CategoryId, MenuItem, Restaurant } from '../types';
 import { Colors, Shadows } from '../theme/colors';
 import { useFoodies } from '../context/FoodiesContext';
@@ -53,17 +55,55 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     toggleFavoriteRestaurant,
     gfSafeOnly,
     toggleGfSafeOnly,
+    customDishPhotos,
+    setDishPhoto,
   } = useFoodies();
 
   const [homeQuery, setHomeQuery] = useState('');
   const [catQuery, setCatQuery] = useState('');
   const [menuFilter, setMenuFilter] = useState<MenuFilter>('all');
 
+  const openRealPhotosSearch = (restoName: string, dishName?: string) => {
+    const query = dishName
+      ? `${restoName} Iloilo ${dishName}`
+      : `${restoName} Iloilo menu food`;
+    const url = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`;
+    Linking.openURL(url).catch(() => {
+      Alert.alert('Could not open browser', 'Please check your internet connection.');
+    });
+  };
+
+  const handleAttachDishPhoto = async (dishId: string) => {
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert('Permission Needed', 'Allow photo access to attach your own dish photo.');
+        return;
+      }
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.85,
+      });
+      if (!res.canceled && res.assets[0]?.uri) {
+        setDishPhoto(dishId, res.assets[0].uri);
+      }
+    } catch {
+      Alert.alert('Oops!', 'Could not open your photo library right now.');
+    }
+  };
+
+  const openRestaurant = (resto: Restaurant) => {
+    setMenuFilter(gfSafeOnly ? 'gf-safe' : 'all');
+    onSelectRestaurant(resto);
+  };
+
   const handleSurpriseDate = () => {
     const pool = ALL_RESTAURANTS;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     onSelectCategory(pick.categoryId);
-    onSelectRestaurant(pick);
+    openRestaurant(pick);
   };
 
   // Global search results on home screen
@@ -84,11 +124,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
   if (selectedRestaurant) {
     const catMeta = getCategoryMeta(selectedRestaurant.categoryId);
     const bestSellers = selectedRestaurant.menu.filter((m) => m.isBestSeller);
-    const activeFilter: MenuFilter = gfSafeOnly && menuFilter === 'all' ? 'gf-safe' : menuFilter;
 
     const filteredMenu = selectedRestaurant.menu.filter((item) => {
-      if (activeFilter === 'gf-safe') return item.spiceLevel === 'none';
-      if (activeFilter === 'best-sellers') return Boolean(item.isBestSeller);
+      if (menuFilter === 'gf-safe') return item.spiceLevel === 'none';
+      if (menuFilter === 'best-sellers') return Boolean(item.isBestSeller);
       return true;
     });
 
@@ -97,7 +136,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
     ).length;
 
     const renderMenuCard = (item: MenuItem, idx: number) => {
-      const photoUrl = getFoodPhoto(item.name, selectedRestaurant.categoryId);
+      const userPhoto = customDishPhotos[item.id];
       return (
         <StaggerItem key={item.id} index={idx}>
           <View
@@ -108,12 +147,17 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             ]}
           >
             <View style={styles.menuCardRow}>
-              <Image
-                source={{ uri: photoUrl }}
-                style={styles.menuPhoto}
-                resizeMode="cover"
-              />
-              <View style={{ flex: 1, gap: 6 }}>
+              {userPhoto ? (
+                <SpringButton onPress={() => handleAttachDishPhoto(item.id)}>
+                  <Image
+                    source={{ uri: userPhoto }}
+                    style={styles.menuPhoto}
+                    resizeMode="cover"
+                  />
+                </SpringButton>
+              ) : null}
+
+              <View style={{ flex: 1, gap: 7 }}>
                 <View style={styles.menuTopRow}>
                   <View style={{ flex: 1, paddingRight: 8 }}>
                     <Text style={styles.menuName}>{item.name}</Text>
@@ -136,6 +180,25 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   {item.spiceNote ? (
                     <Text style={styles.spiceNoteText}>{item.spiceNote}</Text>
                   ) : null}
+                </View>
+
+                <View style={styles.dishActionRow}>
+                  <SpringButton
+                    onPress={() => openRealPhotosSearch(selectedRestaurant.name, item.name)}
+                    style={styles.dishMiniBtn}
+                  >
+                    <Ionicons name="search" size={12} color={Colors.neonYellow} />
+                    <Text style={styles.dishMiniBtnText}>See Real Photo</Text>
+                  </SpringButton>
+                  <SpringButton
+                    onPress={() => handleAttachDishPhoto(item.id)}
+                    style={styles.dishMiniBtn}
+                  >
+                    <Ionicons name="camera-outline" size={12} color={Colors.textSecondary} />
+                    <Text style={styles.dishMiniBtnMuted}>
+                      {userPhoto ? 'Change Photo' : 'Add Photo'}
+                    </Text>
+                  </SpringButton>
                 </View>
               </View>
             </View>
@@ -238,36 +301,42 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 contentContainerStyle={styles.bestSellerScroll}
               >
                 {bestSellers.map((bs) => {
-                  const bsPhoto = getFoodPhoto(bs.name, selectedRestaurant.categoryId);
+                  const userPhoto = customDishPhotos[bs.id];
                   return (
                     <View key={bs.id} style={styles.bestSellerCard}>
-                      <View style={styles.bestSellerImgWrap}>
-                        <Image
-                          source={{ uri: bsPhoto }}
-                          style={styles.bestSellerImg}
-                          resizeMode="cover"
-                        />
-                        <View style={styles.bestSellerImgOverlay}>
+                      {userPhoto ? (
+                        <View style={styles.bestSellerImgWrap}>
+                          <Image
+                            source={{ uri: userPhoto }}
+                            style={styles.bestSellerImg}
+                            resizeMode="cover"
+                          />
+                        </View>
+                      ) : null}
+                      <View style={styles.bestSellerBody}>
+                        <View style={styles.bestSellerTop}>
                           <View style={styles.bestSellerCrown}>
                             <Ionicons name="star" size={11} color={Colors.textOnYellow} />
                             <Text style={styles.bestSellerCrownText}>MUST TRY</Text>
                           </View>
-                          <View style={styles.bestSellerPriceChip}>
-                            <Text style={styles.bestSellerPrice}>
-                              {formatPrice(bs.price)}
-                            </Text>
-                          </View>
+                          <Text style={styles.bestSellerPrice}>
+                            {formatPrice(bs.price)}
+                          </Text>
                         </View>
-                      </View>
-                      <View style={styles.bestSellerBody}>
                         <Text style={styles.bestSellerName} numberOfLines={2}>
                           {bs.name}
                         </Text>
-                        <Text style={styles.bestSellerDesc} numberOfLines={2}>
+                        <Text style={styles.bestSellerDesc} numberOfLines={3}>
                           {bs.description}
                         </Text>
-                        <View style={{ marginTop: 'auto', paddingTop: 8 }}>
+                        <View style={styles.bestSellerBottom}>
                           <SpiceBadge level={bs.spiceLevel} compact />
+                          <SpringButton
+                            onPress={() => openRealPhotosSearch(selectedRestaurant.name, bs.name)}
+                            style={styles.bestPhotoBtn}
+                          >
+                            <Ionicons name="images-outline" size={13} color={Colors.neonYellow} />
+                          </SpringButton>
                         </View>
                       </View>
                     </View>
@@ -281,7 +350,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           <View style={styles.sectionBlock}>
             <View style={styles.sectionHeaderRow}>
               <Ionicons name="restaurant" size={18} color={Colors.neonYellow} />
-              <Text style={styles.sectionTitle}>Full Menu & Prices</Text>
+              <Text style={styles.sectionTitle}>
+                Full Menu ({selectedRestaurant.menu.length} Items)
+              </Text>
             </View>
 
             <View style={styles.filterPillsRow}>
@@ -290,7 +361,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 { key: 'gf-safe' as MenuFilter, label: `Not Spicy (${gfSafeCount})` },
                 { key: 'best-sellers' as MenuFilter, label: `Best Sellers (${bestSellers.length})` },
               ].map((tab) => {
-                const isActive = activeFilter === tab.key;
+                const isActive = menuFilter === tab.key;
                 return (
                   <SpringButton
                     key={tab.key}
@@ -400,10 +471,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               return (
                 <StaggerItem key={resto.id} index={index}>
                   <SpringButton
-                    onPress={() => {
-                      setMenuFilter('all');
-                      onSelectRestaurant(resto);
-                    }}
+                    onPress={() => openRestaurant(resto)}
                     style={styles.restoCard}
                   >
                     <View style={styles.restoCardHeader}>
@@ -430,13 +498,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     <View style={styles.restoCardDivider} />
 
                     <View style={styles.restoCardBottom}>
-                      <Image
-                        source={{ uri: getFoodPhoto(topBest.name, resto.categoryId) }}
-                        style={styles.restoThumb}
-                        resizeMode="cover"
-                      />
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.bestPreviewLabel}>BEST SELLER</Text>
+                        <Text style={styles.bestPreviewLabel}>
+                          BEST SELLER • {resto.menu.length} MENU ITEMS
+                        </Text>
                         <Text style={styles.bestPreviewName} numberOfLines={1}>
                           {topBest.name} • {formatPrice(topBest.price)}
                         </Text>
@@ -557,7 +622,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                   <SpringButton
                     onPress={() => {
                       onSelectCategory(resto.categoryId);
-                      onSelectRestaurant(resto);
+                      openRestaurant(resto);
                     }}
                     style={styles.searchResultCard}
                   >
@@ -1197,8 +1262,57 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   bestSellerBody: {
-    padding: 12,
+    padding: 14,
     flex: 1,
+  },
+  bestSellerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  bestSellerBottom: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 'auto',
+    paddingTop: 10,
+  },
+  bestPhotoBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 10,
+    backgroundColor: Colors.neonYellowDim,
+    borderWidth: 1,
+    borderColor: Colors.neonYellowBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dishActionRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 4,
+  },
+  dishMiniBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: Colors.bgElevated,
+    borderColor: Colors.borderLight,
+    borderWidth: 1,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 10,
+  },
+  dishMiniBtnText: {
+    color: Colors.neonYellow,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  dishMiniBtnMuted: {
+    color: Colors.textSecondary,
+    fontSize: 11,
+    fontWeight: '700',
   },
   bestSellerCrown: {
     flexDirection: 'row',

@@ -1,8 +1,11 @@
 import { CategoryId, Restaurant } from '../types';
 import { CATEGORIES } from './categories';
-import { CAFES_ILOILO, FAST_FOOD_ILOILO } from './cafesAndFastFood';
-import { KARINDIRYAS_ILOILO, RESTOS_ILOILO } from './restosAndKarindiryas';
-import { HOTPOT_RAMEN_ILOILO, SAMGYUP_WINGS_ILOILO } from './samgyupAndRamen';
+import { CAFES_ILOILO } from './cafes';
+import { FAST_FOOD_ILOILO } from './fastFood';
+import { RESTOS_ILOILO } from './restos';
+import { KARINDIRYAS_ILOILO } from './karindiryas';
+import { SAMGYUP_WINGS_ILOILO } from './samgyupWings';
+import { HOTPOT_RAMEN_ILOILO } from './hotpotRamen';
 
 export { CATEGORIES };
 
