@@ -127,7 +127,7 @@ export async function initDatabase(): Promise<HydratedDbState> {
   `);
 
   // Sync built-in Iloilo catalog whenever seed version upgrades (INSERT OR IGNORE keeps user edits/favorites/Ate! safe)
-  const SEED_VERSION = 'v3_122_iloilo_spots';
+  const SEED_VERSION = 'v4_126_iloilo_spots';
   const seedRow = await db.getFirstAsync<{ value: string }>(
     "SELECT value FROM app_settings WHERE key = 'seed_version'"
   );
