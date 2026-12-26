@@ -67,20 +67,20 @@ export const AteScreen: React.FC<AteScreenProps> = ({ onOpenUpload }) => {
     if (verdict === 'gf-safe') {
       return (
         <View style={[styles.verdictPill, { backgroundColor: Colors.gfSafeBg, borderColor: Colors.gfSafeBorder }]}>
-          <Text style={[styles.verdictText, { color: Colors.gfSafe }]}>GF-Safe!</Text>
+          <Text style={[styles.verdictText, { color: Colors.gfSafe }]}>Not Spicy</Text>
         </View>
       );
     }
     if (verdict === 'mild') {
       return (
         <View style={[styles.verdictPill, { backgroundColor: Colors.mildSpiceBg, borderColor: Colors.mildSpiceBorder }]}>
-          <Text style={[styles.verdictText, { color: Colors.mildSpice }]}>Mild Spice</Text>
+          <Text style={[styles.verdictText, { color: Colors.mildSpice }]}>Mildly Spicy</Text>
         </View>
       );
     }
     return (
       <View style={[styles.verdictPill, { backgroundColor: Colors.spicyBg, borderColor: Colors.spicyBorder }]}>
-        <Text style={[styles.verdictText, { color: Colors.spicy }]}>Too Spicy!</Text>
+        <Text style={[styles.verdictText, { color: Colors.spicy }]}>Spicy</Text>
       </View>
     );
   };

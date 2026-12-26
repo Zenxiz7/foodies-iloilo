@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,6 +15,7 @@ import {
   getCategoryMeta,
   getRestaurantsByCategory,
 } from '../data';
+import { getFoodPhoto } from '../data/foodImages';
 import { CategoryId, MenuItem, Restaurant } from '../types';
 import { Colors, Shadows } from '../theme/colors';
 import { useFoodies } from '../context/FoodiesContext';
@@ -94,43 +96,53 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
       (m) => m.spiceLevel === 'none'
     ).length;
 
-    const renderMenuCard = (item: MenuItem, idx: number) => (
-      <StaggerItem key={item.id} index={idx}>
-        <View
-          style={[
-            styles.menuCard,
-            item.isBestSeller && styles.menuCardBestSeller,
-            item.spiceLevel === 'spicy' && styles.menuCardSpicyTint,
-          ]}
-        >
-          <View style={styles.menuTopRow}>
-            <View style={{ flex: 1, paddingRight: 10 }}>
-              <View style={styles.menuTitleRow}>
-                <Text style={styles.menuName}>{item.name}</Text>
-              </View>
-              {item.isBestSeller && (
-                <View style={styles.bestSellerMiniTag}>
-                  <Ionicons name="star" size={11} color={Colors.textOnYellow} />
-                  <Text style={styles.bestSellerMiniTagText}>BEST SELLER</Text>
+    const renderMenuCard = (item: MenuItem, idx: number) => {
+      const photoUrl = getFoodPhoto(item.name, selectedRestaurant.categoryId);
+      return (
+        <StaggerItem key={item.id} index={idx}>
+          <View
+            style={[
+              styles.menuCard,
+              item.isBestSeller && styles.menuCardBestSeller,
+              item.spiceLevel === 'spicy' && styles.menuCardSpicyTint,
+            ]}
+          >
+            <View style={styles.menuCardRow}>
+              <Image
+                source={{ uri: photoUrl }}
+                style={styles.menuPhoto}
+                resizeMode="cover"
+              />
+              <View style={{ flex: 1, gap: 6 }}>
+                <View style={styles.menuTopRow}>
+                  <View style={{ flex: 1, paddingRight: 8 }}>
+                    <Text style={styles.menuName}>{item.name}</Text>
+                    {item.isBestSeller && (
+                      <View style={styles.bestSellerMiniTag}>
+                        <Ionicons name="star" size={10} color={Colors.textOnYellow} />
+                        <Text style={styles.bestSellerMiniTagText}>BEST SELLER</Text>
+                      </View>
+                    )}
+                  </View>
+                  <View style={styles.pricePill}>
+                    <Text style={styles.priceText}>{formatPrice(item.price)}</Text>
+                  </View>
                 </View>
-              )}
-            </View>
-            <View style={styles.pricePill}>
-              <Text style={styles.priceText}>{formatPrice(item.price)}</Text>
+
+                <Text style={styles.menuDesc}>{item.description}</Text>
+
+                <View style={styles.menuFooter}>
+                  <SpiceBadge level={item.spiceLevel} compact />
+                  {item.spiceNote ? (
+                    <Text style={styles.spiceNoteText}>{item.spiceNote}</Text>
+                  ) : null}
+                </View>
+              </View>
             </View>
           </View>
-
-          <Text style={styles.menuDesc}>{item.description}</Text>
-
-          <View style={styles.menuFooter}>
-            <SpiceBadge level={item.spiceLevel} />
-            {item.spiceNote ? (
-              <Text style={styles.spiceNoteText}>{item.spiceNote}</Text>
-            ) : null}
-          </View>
-        </View>
-      </StaggerItem>
-    );
+        </StaggerItem>
+      );
+    };
 
     return (
       <TransitionScreen
@@ -201,12 +213,12 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </View>
             </View>
 
-            {/* GF-Safe Tip Banner with Sister Mascot */}
+            {/* Spice Guide Banner */}
             <View style={styles.gfTipBox}>
               <SisterAvatar sister={catMeta?.sister ?? 'agnes'} size={40} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.gfTipHeading}>
-                  GF Non-Spicy Tip • {gfSafeCount}/{selectedRestaurant.menu.length} Safe Dishes
+                  Spice Guide • {gfSafeCount}/{selectedRestaurant.menu.length} Non-Spicy Dishes
                 </Text>
                 <Text style={styles.gfTipText}>{selectedRestaurant.gfTip}</Text>
               </View>
@@ -225,26 +237,42 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.bestSellerScroll}
               >
-                {bestSellers.map((bs) => (
-                  <View key={bs.id} style={styles.bestSellerCard}>
-                    <View style={styles.bestSellerTop}>
-                      <View style={styles.bestSellerCrown}>
-                        <Ionicons name="star" size={12} color={Colors.textOnYellow} />
-                        <Text style={styles.bestSellerCrownText}>MUST TRY</Text>
+                {bestSellers.map((bs) => {
+                  const bsPhoto = getFoodPhoto(bs.name, selectedRestaurant.categoryId);
+                  return (
+                    <View key={bs.id} style={styles.bestSellerCard}>
+                      <View style={styles.bestSellerImgWrap}>
+                        <Image
+                          source={{ uri: bsPhoto }}
+                          style={styles.bestSellerImg}
+                          resizeMode="cover"
+                        />
+                        <View style={styles.bestSellerImgOverlay}>
+                          <View style={styles.bestSellerCrown}>
+                            <Ionicons name="star" size={11} color={Colors.textOnYellow} />
+                            <Text style={styles.bestSellerCrownText}>MUST TRY</Text>
+                          </View>
+                          <View style={styles.bestSellerPriceChip}>
+                            <Text style={styles.bestSellerPrice}>
+                              {formatPrice(bs.price)}
+                            </Text>
+                          </View>
+                        </View>
                       </View>
-                      <Text style={styles.bestSellerPrice}>{formatPrice(bs.price)}</Text>
+                      <View style={styles.bestSellerBody}>
+                        <Text style={styles.bestSellerName} numberOfLines={2}>
+                          {bs.name}
+                        </Text>
+                        <Text style={styles.bestSellerDesc} numberOfLines={2}>
+                          {bs.description}
+                        </Text>
+                        <View style={{ marginTop: 'auto', paddingTop: 8 }}>
+                          <SpiceBadge level={bs.spiceLevel} compact />
+                        </View>
+                      </View>
                     </View>
-                    <Text style={styles.bestSellerName} numberOfLines={2}>
-                      {bs.name}
-                    </Text>
-                    <Text style={styles.bestSellerDesc} numberOfLines={3}>
-                      {bs.description}
-                    </Text>
-                    <View style={{ marginTop: 'auto', paddingTop: 8 }}>
-                      <SpiceBadge level={bs.spiceLevel} compact />
-                    </View>
-                  </View>
-                ))}
+                  );
+                })}
               </ScrollView>
             </View>
           )}
@@ -402,6 +430,11 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                     <View style={styles.restoCardDivider} />
 
                     <View style={styles.restoCardBottom}>
+                      <Image
+                        source={{ uri: getFoodPhoto(topBest.name, resto.categoryId) }}
+                        style={styles.restoThumb}
+                        resizeMode="cover"
+                      />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.bestPreviewLabel}>BEST SELLER</Text>
                         <Text style={styles.bestPreviewName} numberOfLines={1}>
@@ -415,7 +448,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                           color={Colors.gfSafe}
                         />
                         <Text style={styles.safeCountText}>
-                          {safeCount} GF-Safe
+                          {safeCount} Non-Spicy
                         </Text>
                       </View>
                     </View>
@@ -449,7 +482,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </View>
             </View>
             <Text style={styles.brandSubtitle}>
-              {ALL_RESTAURANTS.length} handpicked Iloilo spots for you & GF
+              {ALL_RESTAURANTS.length} handpicked Iloilo spots
             </Text>
           </View>
 
@@ -466,18 +499,13 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
           </SpringButton>
         </View>
 
-        {/* Despicable Me Three Sisters Hero Card */}
+        {/* Three Sisters Hero Card */}
         <LinearGradient
           colors={['#252433', '#191922']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.sistersCard}
         >
-          <View style={styles.sistersBadgeRow}>
-            <Text style={styles.sistersPill}>MARGO • EDITH • AGNES</Text>
-            <Text style={styles.sistersFluffy}>"It's so yummy!"</Text>
-          </View>
-
           <ThreeSistersBanner />
 
           <View style={styles.sistersFooter}>
@@ -486,7 +514,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 Can't decide where to eat in Iloilo?
               </Text>
               <Text style={styles.sistersSub}>
-                Let the three sisters pick tonight's date spot!
+                Spin to pick tonight's Iloilo food date!
               </Text>
             </View>
             <SpringButton onPress={handleSurpriseDate} style={styles.surpriseBtn}>
@@ -966,6 +994,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
+  restoThumb: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.neonYellowBorder,
+    backgroundColor: Colors.bgElevated,
+  },
   bestPreviewLabel: {
     color: Colors.neonYellow,
     fontSize: 9.5,
@@ -1125,19 +1161,44 @@ const styles = StyleSheet.create({
     paddingRight: 10,
   },
   bestSellerCard: {
-    width: 224,
+    width: 232,
     backgroundColor: Colors.bgCard,
     borderRadius: 20,
-    padding: 14,
+    overflow: 'hidden',
     borderWidth: 1.4,
     borderColor: Colors.neonYellowBorder,
     ...Shadows.card,
   },
-  bestSellerTop: {
+  bestSellerImgWrap: {
+    width: '100%',
+    height: 128,
+    position: 'relative',
+    backgroundColor: Colors.bgElevated,
+  },
+  bestSellerImg: {
+    width: '100%',
+    height: '100%',
+  },
+  bestSellerImgOverlay: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    right: 8,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+  },
+  bestSellerPriceChip: {
+    backgroundColor: 'rgba(18, 18, 23, 0.85)',
+    borderColor: Colors.neonYellowBorder,
+    borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  bestSellerBody: {
+    padding: 12,
+    flex: 1,
   },
   bestSellerCrown: {
     flexDirection: 'row',
@@ -1156,19 +1217,19 @@ const styles = StyleSheet.create({
   },
   bestSellerPrice: {
     color: Colors.neonYellow,
-    fontSize: 14,
+    fontSize: 12.5,
     fontWeight: '900',
   },
   bestSellerName: {
     color: Colors.textPrimary,
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: '800',
-    marginBottom: 5,
+    marginBottom: 4,
   },
   bestSellerDesc: {
     color: Colors.textSecondary,
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 16.5,
   },
   filterPillsRow: {
     flexDirection: 'row',
@@ -1201,10 +1262,22 @@ const styles = StyleSheet.create({
   menuCard: {
     backgroundColor: Colors.bgCard,
     borderRadius: 18,
-    padding: 15,
+    padding: 12,
     borderWidth: 1,
     borderColor: Colors.borderLight,
-    gap: 8,
+  },
+  menuCardRow: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'flex-start',
+  },
+  menuPhoto: {
+    width: 86,
+    height: 86,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: Colors.neonYellowBorder,
+    backgroundColor: Colors.bgElevated,
   },
   menuCardBestSeller: {
     borderColor: Colors.neonYellowBorder,

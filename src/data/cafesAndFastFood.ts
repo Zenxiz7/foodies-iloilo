@@ -70,7 +70,7 @@ export const CAFES_ILOILO: Restaurant[] = [
         description: 'Creamy roasted black sesame blended with oat milk and smooth double espresso.',
         isBestSeller: true,
         spiceLevel: 'none',
-        spiceNote: 'Nutty, smooth & GF-favorite',
+        spiceNote: 'Nutty, smooth & crowd favorite',
       },
       {
         id: 'nuwave-2',
@@ -214,7 +214,7 @@ export const CAFES_ILOILO: Restaurant[] = [
     hours: '7:00 AM – 10:00 PM',
     priceTier: '₱₱',
     tagline: 'Warm neighborhood cafe with great brunch plates & smooth lattes',
-    gfTip: 'Avoid the Spicy Tuna pasta for GF — go for Creamy Carbonara & Iced Latte!',
+    gfTip: 'Avoid the Spicy Tuna pasta if avoiding spice — go for Creamy Carbonara & Iced Latte!',
     menu: [
       {
         id: 'mg-1',
@@ -245,7 +245,7 @@ export const CAFES_ILOILO: Restaurant[] = [
         price: 235,
         description: 'Tangy tomato-garlic pasta with flaked tuna and red chili flakes.',
         spiceLevel: 'spicy',
-        spiceNote: 'Has chili flakes — skip for GF!',
+        spiceNote: 'Has chili flakes — spicy dish',
       },
       {
         id: 'mg-5',
@@ -282,7 +282,7 @@ export const CAFES_ILOILO: Restaurant[] = [
         description: 'Sweet pastel-pink Thai sala milk drink — refreshing, milky, and zero caffeine option.',
         isBestSeller: true,
         spiceLevel: 'none',
-        spiceNote: 'Sweet & cute pink drink for GF!',
+        spiceNote: 'Sweet & cute pink drink if avoiding spice',
       },
       {
         id: 'nbr-3',
@@ -316,7 +316,7 @@ export const CAFES_ILOILO: Restaurant[] = [
     hours: '8:00 AM – 10:00 PM',
     priceTier: '₱₱',
     tagline: 'Iloilo’s iconic homegrown cafe chain for frappes, cakes & chill dates',
-    gfTip: 'All cakes & frappes are GF-safe; watch out only for Buffalo Chicken sandwich.',
+    gfTip: 'All cakes & frappes are non-spicy; watch out only for Buffalo Chicken sandwich.',
     menu: [
       {
         id: 'cb-1',
@@ -354,7 +354,7 @@ export const CAFES_ILOILO: Restaurant[] = [
         price: 245,
         description: 'Grilled chicken coated in tangy spicy buffalo glaze with melted cheddar.',
         spiceLevel: 'spicy',
-        spiceNote: 'Tangy buffalo kick — order Clubhouse for GF',
+        spiceNote: 'Tangy buffalo kick — order Clubhouse if avoiding spice',
       },
     ],
   },
@@ -505,7 +505,7 @@ export const CAFES_ILOILO: Restaurant[] = [
         price: 255,
         description: 'Spanish-style chili sardines tossed in garlicky olive oil spaghetti.',
         spiceLevel: 'spicy',
-        spiceNote: 'Spanish chili heat — pick Chicken Pesto for GF',
+        spiceNote: 'Spanish chili heat — pick Chicken Pesto if avoiding spice',
       },
     ],
   },
@@ -549,7 +549,7 @@ export const CAFES_ILOILO: Restaurant[] = [
         price: 175,
         description: 'Crisp baguette with savory grilled pork, pate, pickled veggies, and cucumber.',
         spiceLevel: 'mild',
-        spiceNote: 'Request no sliced chilies for 100% GF-safe!',
+        spiceNote: 'Request no sliced chilies for 100% Non-Spicy!',
       },
     ],
   },
@@ -605,7 +605,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
         price: 155,
         description: 'Savory chopped pork sisig served hot with calamansi and chopped green chilies.',
         spiceLevel: 'mild',
-        spiceNote: 'Ask for no chili topping for GF!',
+        spiceNote: 'Ask for no chili topping if avoiding spice',
       },
     ],
   },
@@ -627,7 +627,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
         description: 'Crispylicious, juicylicious golden fried chicken served with signature savory gravy.',
         isBestSeller: true,
         spiceLevel: 'none',
-        spiceNote: 'Original flavor — 100% GF-safe!',
+        spiceNote: 'Original flavor — 100% Non-Spicy!',
       },
       {
         id: 'jb-2',
@@ -643,7 +643,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
         price: 125,
         description: 'Crispy fried chicken coated in signature red chili-spiced breading.',
         spiceLevel: 'spicy',
-        spiceNote: 'Definitely spicy — stick to Original for GF!',
+        spiceNote: 'Definitely spicy — stick to Original if avoiding spice',
       },
       {
         id: 'jb-4',
@@ -702,7 +702,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
         price: 115,
         description: 'Crunchy fiery chili-marinated whole chicken thigh fillet with lettuce and mayo.',
         spiceLevel: 'spicy',
-        spiceNote: 'Very spicy kick — avoid for GF!',
+        spiceNote: 'Very spicy kick — very spicy',
       },
       {
         id: 'mc-5',
@@ -731,7 +731,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
         description: 'Wok-fried savory egg fried rice topped with 4 juicy steamed pork siomai.',
         isBestSeller: true,
         spiceLevel: 'none',
-        spiceNote: 'Skip the chili oil packet for GF',
+        spiceNote: 'Skip the chili oil packet if avoiding spice',
       },
       {
         id: 'ck-2',
@@ -761,7 +761,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
         price: 95,
         description: 'Wok-tossed fried rice infused with chili oil and savory spices.',
         spiceLevel: 'spicy',
-        spiceNote: 'Spicy rice — order regular Pork Chao Fan for GF',
+        spiceNote: 'Spicy rice — order regular Pork Chao Fan if avoiding spice',
       },
     ],
   },
@@ -774,7 +774,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
     hours: '9:00 AM – 9:30 PM',
     priceTier: '₱',
     tagline: 'Original Recipe fried chicken & unlimited savory gravy',
-    gfTip: 'Always order Original Recipe (NEVER Hot & Crispy or Zinger) for GF!',
+    gfTip: 'Always order Original Recipe (NEVER Hot & Crispy or Zinger) if avoiding spice',
     menu: [
       {
         id: 'kfc-1',
@@ -783,7 +783,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
         description: 'Tender pressure-fried chicken seasoned with 11 savory herbs and spices — zero chili heat.',
         isBestSeller: true,
         spiceLevel: 'none',
-        spiceNote: 'Herby & savory — 100% GF-safe!',
+        spiceNote: 'Herby & savory — 100% Non-Spicy!',
       },
       {
         id: 'kfc-2',
@@ -806,7 +806,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
         price: 165,
         description: 'Crunchy spicy chicken breast fillet topped with crisp lettuce and dressing.',
         spiceLevel: 'spicy',
-        spiceNote: 'Spicy fillet — skip for GF!',
+        spiceNote: 'Spicy fillet — spicy dish',
       },
       {
         id: 'kfc-5',
@@ -865,7 +865,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
         price: 195,
         description: 'Crispy fiery chicken fillet glazed with spicy chili sauce.',
         spiceLevel: 'spicy',
-        spiceNote: 'Fiery glaze — skip for GF!',
+        spiceNote: 'Fiery glaze — spicy dish',
       },
     ],
   },
@@ -878,7 +878,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
     hours: '10:00 AM – 9:00 PM',
     priceTier: '₱₱',
     tagline: 'Double-fried Korean crispy chicken glazed to perfection',
-    gfTip: 'Pick Soy Garlic or Honey Citrus glaze — NEVER Spicy or Yangnyeom for GF!',
+    gfTip: 'Pick Soy Garlic or Honey Citrus glaze — NEVER Spicy or Yangnyeom if avoiding spice',
     menu: [
       {
         id: 'bc-1',
@@ -910,7 +910,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
         price: 195,
         description: 'Double-fried chicken brushed with fiery Korean gochujang chili glaze.',
         spiceLevel: 'spicy',
-        spiceNote: 'Seriously spicy — stick to Soy Garlic for GF!',
+        spiceNote: 'Seriously spicy — stick to Soy Garlic if avoiding spice',
       },
       {
         id: 'bc-5',
@@ -918,7 +918,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
         price: 165,
         description: 'Steamed rice topped with savory beef, egg strips, veggies, and mild sweet sauce.',
         spiceLevel: 'mild',
-        spiceNote: 'Ask for sauce on the side to keep it 100% non-spicy',
+        spiceNote: 'Ask for sauce on the side for zero spice',
       },
     ],
   },
@@ -931,7 +931,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
     hours: '10:00 AM – 9:00 PM',
     priceTier: '₱₱',
     tagline: 'Affordable Japanese bento meals, crispy tempura & unlimited rice',
-    gfTip: 'Almost the entire menu is GF-safe! Best Chicken Karaage & Beef Misono.',
+    gfTip: 'Almost the entire menu is non-spicy! Best Chicken Karaage & Beef Misono.',
     menu: [
       {
         id: 'tt-1',
@@ -969,7 +969,7 @@ export const FAST_FOOD_ILOILO: Restaurant[] = [
         price: 215,
         description: 'Savory Japanese ramen topped with tender beef and fiery chili oil.',
         spiceLevel: 'spicy',
-        spiceNote: 'Spicy broth — order Beef Misono instead for GF',
+        spiceNote: 'Spicy broth — order Beef Misono instead if avoiding spice',
       },
     ],
   },

@@ -18,7 +18,7 @@ export const SpiceBadge: React.FC<SpiceBadgeProps> = ({
       <View style={[styles.badge, styles.safeBg, compact && styles.compact]}>
         <Ionicons name="checkmark-circle" size={compact ? 12 : 14} color={Colors.gfSafe} />
         <Text style={[styles.text, { color: Colors.gfSafe }, compact && styles.compactText]}>
-          {compact ? 'Not Spicy' : 'Not Spicy • GF-Safe'}
+          Not Spicy
         </Text>
       </View>
     );
@@ -29,7 +29,7 @@ export const SpiceBadge: React.FC<SpiceBadgeProps> = ({
       <View style={[styles.badge, styles.mildBg, compact && styles.compact]}>
         <Ionicons name="alert-circle" size={compact ? 12 : 14} color={Colors.mildSpice} />
         <Text style={[styles.text, { color: Colors.mildSpice }, compact && styles.compactText]}>
-          {compact ? 'Mild Spice' : 'Mild Spice (Check GF)'}
+          {compact ? 'Mild' : 'Mildly Spicy'}
         </Text>
       </View>
     );
@@ -39,7 +39,7 @@ export const SpiceBadge: React.FC<SpiceBadgeProps> = ({
     <View style={[styles.badge, styles.spicyBg, compact && styles.compact]}>
       <Ionicons name="flame" size={compact ? 12 : 14} color={Colors.spicy} />
       <Text style={[styles.text, { color: Colors.spicy }, compact && styles.compactText]}>
-        {compact ? 'Spicy!' : 'Spicy! • Skip for GF'}
+        Spicy
       </Text>
     </View>
   );

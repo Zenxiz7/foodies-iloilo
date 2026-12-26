@@ -8,7 +8,7 @@ export const CATEGORIES: CategoryMeta[] = [
     subtitle: 'Iloilo third-wave brews, heritage coffee & cozy pastry dates',
     icon: 'cafe',
     sister: 'margo',
-    sisterQuote: 'Margo approves these cozy Iloilo coffee spots!',
+    sisterQuote: 'Cozy Iloilo coffee shops & sweet pastries',
     accentColor: Colors.margoTeal,
   },
   {
@@ -17,7 +17,7 @@ export const CATEGORIES: CategoryMeta[] = [
     subtitle: 'Iloilo-born favorites & quick comfort bites across the city',
     icon: 'fast-food',
     sister: 'edith',
-    sisterQuote: 'Edith says: grab fries, chicken & go!',
+    sisterQuote: 'Crispy chicken, burgers & quick bites',
     accentColor: Colors.edithPink,
   },
   {
@@ -26,7 +26,7 @@ export const CATEGORIES: CategoryMeta[] = [
     subtitle: 'Iconic Ilonggo seafood, heritage classics & date-night dining',
     icon: 'restaurant',
     sister: 'margo',
-    sisterQuote: 'Best Iloilo dining spots for special dates!',
+    sisterQuote: 'Best Iloilo dining spots for special dates',
     accentColor: Colors.neonYellow,
   },
   {
@@ -35,7 +35,7 @@ export const CATEGORIES: CategoryMeta[] = [
     subtitle: 'Authentic La Paz batchoyans, kansi houses & lutong-bahay',
     icon: 'storefront',
     sister: 'agnes',
-    sisterQuote: 'Agnes says: warm soup & lutong-bahay hugs!',
+    sisterQuote: 'Warm batchoy, kansi & authentic lutong-bahay',
     accentColor: Colors.agnesPeach,
   },
   {
@@ -44,7 +44,7 @@ export const CATEGORIES: CategoryMeta[] = [
     subtitle: 'Unlimited K-BBQ grills & crispy flavored wings in Iloilo',
     icon: 'flame',
     sister: 'edith',
-    sisterQuote: 'Edith is ready for unlimited grill & wings!',
+    sisterQuote: 'Unlimited Korean BBQ grills & crispy wings',
     accentColor: Colors.edithPink,
   },
   {
@@ -53,7 +53,7 @@ export const CATEGORIES: CategoryMeta[] = [
     subtitle: 'Rich Japanese ramen bowls & steaming Iloilo shabu-shabu',
     icon: 'nutrition',
     sister: 'agnes',
-    sisterQuote: 'Agnes loves steaming, non-spicy cozy broths!',
+    sisterQuote: 'Rich ramen bowls & steaming shabu-shabu',
     accentColor: Colors.agnesLavender,
   },
 ];

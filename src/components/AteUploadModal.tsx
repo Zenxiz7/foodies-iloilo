@@ -295,13 +295,13 @@ export const AteUploadModal: React.FC<AteUploadModalProps> = ({
               </View>
             </View>
 
-            {/* GF Spice Verdict */}
-            <Text style={styles.label}>GF Spicy Check</Text>
+            {/* Spice Level */}
+            <Text style={styles.label}>Spicy Level</Text>
             <View style={styles.verdictRow}>
               {[
-                { key: 'gf-safe' as const, label: 'GF-Safe!', color: Colors.gfSafe },
-                { key: 'mild' as const, label: 'A Bit Mild', color: Colors.mildSpice },
-                { key: 'too-spicy' as const, label: 'Too Spicy!', color: Colors.spicy },
+                { key: 'gf-safe' as const, label: 'Not Spicy', color: Colors.gfSafe },
+                { key: 'mild' as const, label: 'Mild', color: Colors.mildSpice },
+                { key: 'too-spicy' as const, label: 'Spicy', color: Colors.spicy },
               ].map((opt) => {
                 const active = spicyVerdict === opt.key;
                 return (
