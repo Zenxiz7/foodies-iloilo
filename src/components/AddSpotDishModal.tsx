@@ -247,6 +247,7 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
   const [description, setDescription] = useState('');
   const [spiceLevel, setSpiceLevel] = useState<SpiceLevel>('none');
   const [isBestSeller, setIsBestSeller] = useState(false);
+  const [containsShrimp, setContainsShrimp] = useState(false);
 
   useEffect(() => {
     if (visible) {
@@ -255,6 +256,7 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
       setDescription('');
       setSpiceLevel('none');
       setIsBestSeller(false);
+      setContainsShrimp(false);
     }
   }, [visible]);
 
@@ -271,6 +273,7 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
       description: description.trim() || `Added to ${restaurantName}'s menu.`,
       isBestSeller,
       spiceLevel,
+      hasShrimp: containsShrimp ? true : undefined,
     });
     onClose();
   };
@@ -353,10 +356,31 @@ export const AddDishModal: React.FC<AddDishModalProps> = ({
               <Ionicons
                 name={isBestSeller ? 'star' : 'star-outline'}
                 size={16}
-                color={isBestSeller ? Colors.neonYellow : Colors.textSecondary}
+                color={isBestSeller ? Colors.neonYellowSoft : Colors.textSecondary}
               />
-              <Text style={[styles.bestToggleText, isBestSeller && { color: Colors.neonYellow }]}>
+              <Text style={[styles.bestToggleText, isBestSeller && { color: Colors.neonYellowSoft }]}>
                 Mark as Best Seller
+              </Text>
+            </SpringButton>
+
+            <SpringButton
+              onPress={() => setContainsShrimp((p) => !p)}
+              style={[
+                styles.bestToggle,
+                containsShrimp && {
+                  backgroundColor: '#FFF0E6',
+                  borderColor: 'rgba(234, 88, 12, 0.45)',
+                },
+              ]}
+            >
+              <Text style={{ fontSize: 14 }}>🦐</Text>
+              <Text
+                style={[
+                  styles.bestToggleText,
+                  containsShrimp && { color: '#C2410C' },
+                ]}
+              >
+                Contains Shrimp
               </Text>
             </SpringButton>
 

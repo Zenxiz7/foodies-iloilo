@@ -18,6 +18,7 @@ export interface MenuItem {
   isBestSeller?: boolean;
   spiceLevel: SpiceLevel;
   spiceNote?: string;
+  hasShrimp?: boolean;
 }
 
 export interface Restaurant {

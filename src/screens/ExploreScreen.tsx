@@ -30,7 +30,7 @@ import {
   SisterAvatar,
   ThreeSistersBanner,
 } from '../components/ThreeSistersArt';
-import { SpiceBadge } from '../components/SpiceBadge';
+import { itemHasShrimp, ShrimpBadge, SpiceBadge } from '../components/SpiceBadge';
 
 interface ExploreScreenProps {
   selectedCategory: CategoryId | null;
@@ -40,7 +40,7 @@ interface ExploreScreenProps {
   onOpenAteUpload: (resto?: Restaurant) => void;
 }
 
-type MenuFilter = 'all' | 'gf-safe' | 'best-sellers';
+type MenuFilter = 'all' | 'gf-safe' | 'no-shrimp' | 'best-sellers';
 
 const formatPrice = (price: number) =>
   price === 0 ? 'Included in Unli' : `₱${price.toLocaleString()}`;
@@ -156,6 +156,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
     const filteredMenu = activeRestaurant.menu.filter((item) => {
       if (menuFilter === 'gf-safe') return item.spiceLevel === 'none';
+      if (menuFilter === 'no-shrimp') return !itemHasShrimp(item);
       if (menuFilter === 'best-sellers') return Boolean(item.isBestSeller);
       return true;
     });
@@ -164,6 +165,8 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
       (m) => m.spiceLevel === 'none'
     ).length;
     const spicyCount = activeRestaurant.menu.length - gfSafeCount;
+    const shrimpCount = activeRestaurant.menu.filter((m) => itemHasShrimp(m)).length;
+    const noShrimpCount = activeRestaurant.menu.length - shrimpCount;
 
     const renderMenuCard = (item: MenuItem, idx: number) => {
       const userPhoto = customDishPhotos[item.id];
@@ -205,9 +208,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
 
                 <Text style={styles.menuDesc}>{item.description}</Text>
 
-                {(item.spiceLevel !== 'none' || item.spiceNote) ? (
+                {(item.spiceLevel !== 'none' || itemHasShrimp(item) || item.spiceNote) ? (
                   <View style={styles.menuFooter}>
                     <SpiceBadge level={item.spiceLevel} compact />
+                    <ShrimpBadge show={itemHasShrimp(item)} compact />
                     {item.spiceNote ? (
                       <Text style={styles.spiceNoteText}>{item.spiceNote}</Text>
                     ) : null}
@@ -309,14 +313,18 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
               </View>
             </View>
 
-            {/* Spice Guide Banner */}
+            {/* Spice & Shrimp Alert Banner */}
             <View style={styles.gfTipBox}>
               <SisterAvatar sister={catMeta?.sister ?? 'agnes'} size={40} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.gfTipHeading}>
-                  {spicyCount > 0
+                  {spicyCount > 0 && shrimpCount > 0
+                    ? `Alerts • ${spicyCount} Spicy • 🦐 ${shrimpCount} Shrimp`
+                    : spicyCount > 0
                     ? `Spice Alert • ${spicyCount} Spicy / Mild Item${spicyCount > 1 ? 's' : ''}`
-                    : 'Spice Guide'}
+                    : shrimpCount > 0
+                    ? `Shrimp Alert • 🦐 ${shrimpCount} Shrimp Item${shrimpCount > 1 ? 's' : ''}`
+                    : 'Food Guide'}
                 </Text>
                 <Text style={styles.gfTipText}>{activeRestaurant.gfTip}</Text>
               </View>
@@ -365,7 +373,10 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                           {bs.description}
                         </Text>
                         <View style={styles.bestSellerBottom}>
-                          <SpiceBadge level={bs.spiceLevel} compact />
+                          <View style={styles.bestBadgesRow}>
+                            <SpiceBadge level={bs.spiceLevel} compact />
+                            <ShrimpBadge show={itemHasShrimp(bs)} compact />
+                          </View>
                           <SpringButton
                             onPress={() => openRealPhotosSearch(activeRestaurant.name, bs.name)}
                             style={styles.bestPhotoBtn}
@@ -404,6 +415,9 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                 { key: 'all' as MenuFilter, label: `All (${activeRestaurant.menu.length})` },
                 ...(spicyCount > 0
                   ? [{ key: 'gf-safe' as MenuFilter, label: `Hide Spicy (${gfSafeCount})` }]
+                  : []),
+                ...(shrimpCount > 0
+                  ? [{ key: 'no-shrimp' as MenuFilter, label: `No Shrimp (${noShrimpCount})` }]
                   : []),
                 { key: 'best-sellers' as MenuFilter, label: `Best Sellers (${bestSellers.length})` },
               ].map((tab) => {
@@ -548,6 +562,7 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
             {list.map((resto, index) => {
               const topBest = resto.menu.find((m) => m.isBestSeller) ?? resto.menu[0];
               const spicyItemsCount = resto.menu.filter((m) => m.spiceLevel !== 'none').length;
+              const shrimpItemsCount = resto.menu.filter((m) => itemHasShrimp(m)).length;
 
               return (
                 <StaggerItem key={resto.id} index={index}>
@@ -589,16 +604,23 @@ export const ExploreScreen: React.FC<ExploreScreenProps> = ({
                             : 'Tap to add menu items'}
                         </Text>
                       </View>
-                      {spicyItemsCount > 0 ? (
-                        <View style={styles.spicyCountBadge}>
-                          <Ionicons
-                            name="flame"
-                            size={12}
-                            color={Colors.spicy}
-                          />
-                          <Text style={styles.spicyCountText}>
-                            {spicyItemsCount} Spicy
-                          </Text>
+                      {(spicyItemsCount > 0 || shrimpItemsCount > 0) ? (
+                        <View style={styles.cardAlertsRow}>
+                          {spicyItemsCount > 0 ? (
+                            <View style={styles.spicyCountBadge}>
+                              <Ionicons name="flame" size={12} color={Colors.spicy} />
+                              <Text style={styles.spicyCountText}>
+                                {spicyItemsCount} Spicy
+                              </Text>
+                            </View>
+                          ) : null}
+                          {shrimpItemsCount > 0 ? (
+                            <View style={styles.shrimpCountBadge}>
+                              <Text style={styles.shrimpCountText}>
+                                🦐 {shrimpItemsCount}
+                              </Text>
+                            </View>
+                          ) : null}
                         </View>
                       ) : null}
                     </View>
@@ -1340,6 +1362,18 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 1,
   },
+  cardAlertsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  bestBadgesRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 4,
+    flex: 1,
+  },
   spicyCountBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1353,6 +1387,21 @@ const styles = StyleSheet.create({
   },
   spicyCountText: {
     color: Colors.spicy,
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  shrimpCountBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF0E6',
+    borderColor: 'rgba(234, 88, 12, 0.38)',
+    borderWidth: 1,
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  shrimpCountText: {
+    color: '#C2410C',
     fontSize: 11,
     fontWeight: '800',
   },

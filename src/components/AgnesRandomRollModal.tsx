@@ -16,6 +16,7 @@ import { Restaurant } from '../types';
 import { getCategoryMeta } from '../data';
 import { Colors, Shadows } from '../theme/colors';
 import { SpringButton } from './AnimatedPrimitives';
+import { itemHasShrimp } from './SpiceBadge';
 
 const AGNES_PICKER_IMG = require('../../assets/sisters/agnes-picker.png');
 
@@ -157,6 +158,9 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
   const spicyCount = winner
     ? winner.menu.filter((m) => m.spiceLevel !== 'none').length
     : 0;
+  const shrimpCount = winner
+    ? winner.menu.filter((m) => itemHasShrimp(m)).length
+    : 0;
   const catMeta = winner ? getCategoryMeta(winner.categoryId) : null;
 
   return (
@@ -268,12 +272,23 @@ export const AgnesRandomRollModal: React.FC<AgnesRandomRollModalProps> = ({
                     </Text>
                   </View>
                 ) : null}
-                {spicyCount > 0 ? (
-                  <View style={styles.spicyCountBadge}>
-                    <Ionicons name="flame" size={12} color={Colors.spicy} />
-                    <Text style={styles.spicyCountText}>
-                      {spicyCount} Spicy
-                    </Text>
+                {(spicyCount > 0 || shrimpCount > 0) ? (
+                  <View style={styles.alertsRow}>
+                    {spicyCount > 0 ? (
+                      <View style={styles.spicyCountBadge}>
+                        <Ionicons name="flame" size={12} color={Colors.spicy} />
+                        <Text style={styles.spicyCountText}>
+                          {spicyCount} Spicy
+                        </Text>
+                      </View>
+                    ) : null}
+                    {shrimpCount > 0 ? (
+                      <View style={styles.shrimpCountBadge}>
+                        <Text style={styles.shrimpCountText}>
+                          🦐 {shrimpCount} Shrimp
+                        </Text>
+                      </View>
+                    ) : null}
                   </View>
                 ) : null}
               </View>
@@ -509,6 +524,11 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     marginTop: 2,
   },
+  alertsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
   spicyCountBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -522,6 +542,21 @@ const styles = StyleSheet.create({
   },
   spicyCountText: {
     color: Colors.spicy,
+    fontSize: 10.5,
+    fontWeight: '800',
+  },
+  shrimpCountBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF0E6',
+    borderWidth: 1,
+    borderColor: 'rgba(234, 88, 12, 0.38)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  shrimpCountText: {
+    color: '#C2410C',
     fontSize: 10.5,
     fontWeight: '800',
   },

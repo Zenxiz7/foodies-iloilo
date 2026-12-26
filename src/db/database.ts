@@ -35,6 +35,7 @@ interface MenuItemRow {
   spice_level: SpiceLevel;
   spice_note: string | null;
   photo_uri: string | null;
+  has_shrimp?: number | null;
 }
 
 interface AteMemoryRow {
@@ -126,6 +127,13 @@ export async function initDatabase(): Promise<HydratedDbState> {
     CREATE INDEX IF NOT EXISTS idx_menu_items_spice ON menu_items(spice_level);
   `);
 
+  // Non-destructive column upgrade for explicit custom shrimp flag
+  try {
+    await db.execAsync('ALTER TABLE menu_items ADD COLUMN has_shrimp INTEGER');
+  } catch {
+    // Column already exists
+  }
+
   // Sync built-in Iloilo catalog whenever seed version upgrades (INSERT OR IGNORE keeps user edits/favorites/Ate! safe)
   const SEED_VERSION = 'v5_127_iloilo_spots';
   const seedRow = await db.getFirstAsync<{ value: string }>(
@@ -199,6 +207,12 @@ export async function loadAllState(): Promise<HydratedDbState> {
       isBestSeller: row.is_best_seller === 1,
       spiceLevel: row.spice_level,
       spiceNote: row.spice_note ?? undefined,
+      hasShrimp:
+        row.has_shrimp === 1
+          ? true
+          : row.has_shrimp === 0
+          ? false
+          : undefined,
     });
     if (row.photo_uri) {
       customDishPhotos[row.id] = row.photo_uri;
@@ -332,8 +346,8 @@ export async function dbInsertMenuItem(restaurantId: string, item: MenuItem) {
   const db = await getDb();
   await db.runAsync(
     `INSERT INTO menu_items
-      (id, restaurant_id, name, price, description, is_best_seller, spice_level, spice_note, photo_uri)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
+      (id, restaurant_id, name, price, description, is_best_seller, spice_level, spice_note, photo_uri, has_shrimp)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
     item.id,
     restaurantId,
     item.name,
@@ -341,6 +355,7 @@ export async function dbInsertMenuItem(restaurantId: string, item: MenuItem) {
     item.description,
     item.isBestSeller ? 1 : 0,
     item.spiceLevel,
-    item.spiceNote ?? null
+    item.spiceNote ?? null,
+    item.hasShrimp === true ? 1 : item.hasShrimp === false ? 0 : null
   );
 }

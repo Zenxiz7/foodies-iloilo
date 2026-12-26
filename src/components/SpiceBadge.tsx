@@ -1,8 +1,18 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { SpiceLevel } from '../types';
+import { MenuItem, SpiceLevel } from '../types';
 import { Colors } from '../theme/colors';
+
+const SHRIMP_REGEX =
+  /\b(shrimp|shrimps|prawn|prawns|ebi|hipon|pasayan|hakaw|hacao|har gow|camaron|gambas|bagoong|alamang|binagoongan|palabok|tom yum|ukoy|okoy)\b/i;
+
+export const itemHasShrimp = (
+  item: Pick<MenuItem, 'name' | 'description' | 'hasShrimp'>
+): boolean => {
+  if (item.hasShrimp !== undefined) return item.hasShrimp;
+  return SHRIMP_REGEX.test(`${item.name} ${item.description}`);
+};
 
 interface SpiceBadgeProps {
   level: SpiceLevel;
@@ -38,6 +48,26 @@ export const SpiceBadge: React.FC<SpiceBadgeProps> = ({
   );
 };
 
+interface ShrimpBadgeProps {
+  show: boolean;
+  compact?: boolean;
+}
+
+export const ShrimpBadge: React.FC<ShrimpBadgeProps> = ({
+  show,
+  compact = false,
+}) => {
+  if (!show) return null;
+  return (
+    <View style={[styles.badge, styles.shrimpBg, compact && styles.compact]}>
+      <Text style={[styles.shrimpEmoji, compact && styles.shrimpEmojiCompact]}>🦐</Text>
+      <Text style={[styles.text, styles.shrimpText, compact && styles.compactText]}>
+        {compact ? 'Has Shrimp' : 'Contains Shrimp'}
+      </Text>
+    </View>
+  );
+};
+
 const styles = StyleSheet.create({
   badge: {
     flexDirection: 'row',
@@ -65,6 +95,21 @@ const styles = StyleSheet.create({
   spicyBg: {
     backgroundColor: Colors.spicyBg,
     borderColor: Colors.spicyBorder,
+  },
+  shrimpBg: {
+    backgroundColor: '#FFF0E6',
+    borderColor: 'rgba(234, 88, 12, 0.38)',
+  },
+  shrimpText: {
+    color: '#C2410C',
+  },
+  shrimpEmoji: {
+    fontSize: 12,
+    lineHeight: 14,
+  },
+  shrimpEmojiCompact: {
+    fontSize: 10.5,
+    lineHeight: 13,
   },
   text: {
     fontSize: 11.5,
