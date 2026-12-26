@@ -18,8 +18,8 @@ import { useFoodies } from '../context/FoodiesContext';
 import { GreetingSound } from '../types';
 
 const MINION_PULL_IMG = require('../../assets/minions/minion-pull.png');
-const PAPOY_CLICK_SOUND = require('../../assets/sounds/papoy.mp3');
-const PAPOY_YAY_SOUND = require('../../assets/sounds/papoy-yay.mp3');
+const PAPOY_CLICK_SOUND = require('../../assets/sounds/yt-papoy.mp3');
+const PAPOY_YAY_SOUND = require('../../assets/sounds/yt-papoy-yay.mp3');
 const GREET_HELLO_SOUND = require('../../assets/sounds/yt-hello.mp3');
 const GREET_BELLO_SOUND = require('../../assets/sounds/yt-bello.mp3');
 const GREET_BELOOOOO_SOUND = require('../../assets/sounds/yt-belooooo.mp3');
