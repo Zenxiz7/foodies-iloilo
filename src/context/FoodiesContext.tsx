@@ -9,12 +9,13 @@ import {
   dbSetDishPhoto,
   dbSetGfSafeOnly,
   dbSetGreetingSound,
+  dbSetPapoySound,
   dbToggleFavoriteMemory,
   dbToggleFavoriteRestaurant,
   initDatabase,
 } from '../db/database';
 import { DarkColors, getShadows, LightColors, ThemeColors } from '../theme/colors';
-import { AteMemory, GreetingSound, MenuItem, Restaurant } from '../types';
+import { AteMemory, GreetingSound, MenuItem, PapoySound, Restaurant } from '../types';
 
 interface FoodiesContextValue {
   restaurants: Restaurant[];
@@ -23,6 +24,7 @@ interface FoodiesContextValue {
   gfSafeOnly: boolean;
   darkMode: boolean;
   greetingSound: GreetingSound;
+  papoySound: PapoySound;
   colors: ThemeColors;
   shadows: ReturnType<typeof getShadows>;
   customDishPhotos: Record<string, string>;
@@ -35,6 +37,7 @@ interface FoodiesContextValue {
   toggleGfSafeOnly: () => void;
   toggleDarkMode: () => void;
   setGreetingSound: (sound: GreetingSound) => void;
+  setPapoySound: (sound: PapoySound) => void;
   setDishPhoto: (dishId: string, photoUri: string) => void;
   addCustomRestaurant: (resto: Restaurant) => void;
   addCustomDish: (restaurantId: string, item: MenuItem) => void;
@@ -51,6 +54,7 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
   const [gfSafeOnly, setGfSafeOnly] = useState<boolean>(false);
   const [darkMode, setDarkMode] = useState<boolean>(false);
   const [greetingSound, setGreetingSoundState] = useState<GreetingSound>('hello');
+  const [papoySound, setPapoySoundState] = useState<PapoySound>('papoy2');
   const [customDishPhotos, setCustomDishPhotos] = useState<Record<string, string>>({});
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
@@ -69,6 +73,7 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
         setGfSafeOnly(state.gfSafeOnly);
         setDarkMode(state.darkMode);
         setGreetingSoundState(state.greetingSound);
+        setPapoySoundState(state.papoySound);
       })
       .catch(() => {
         // Fallback silently to bundled catalog
@@ -140,6 +145,11 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
     dbSetGreetingSound(sound).catch(() => {});
   };
 
+  const setPapoySound = (sound: PapoySound) => {
+    setPapoySoundState(sound);
+    dbSetPapoySound(sound).catch(() => {});
+  };
+
   const setDishPhoto = (dishId: string, photoUri: string) => {
     setCustomDishPhotos((prev) => ({ ...prev, [dishId]: photoUri }));
     dbSetDishPhoto(dishId, photoUri).catch(() => {});
@@ -168,6 +178,7 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
         gfSafeOnly,
         darkMode,
         greetingSound,
+        papoySound,
         colors,
         shadows,
         customDishPhotos,
@@ -180,6 +191,7 @@ export const FoodiesProvider: React.FC<{ children: React.ReactNode }> = ({
         toggleGfSafeOnly,
         toggleDarkMode,
         setGreetingSound,
+        setPapoySound,
         setDishPhoto,
         addCustomRestaurant,
         addCustomDish,

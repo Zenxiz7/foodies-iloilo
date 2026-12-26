@@ -1,6 +1,6 @@
 import * as SQLite from 'expo-sqlite';
 import { ALL_RESTAURANTS } from '../data';
-import { AteMemory, CategoryId, GreetingSound, MenuItem, Restaurant, SpiceLevel } from '../types';
+import { AteMemory, CategoryId, GreetingSound, MenuItem, PapoySound, Restaurant, SpiceLevel } from '../types';
 
 const DB_NAME = 'foodies_iloilo.db';
 
@@ -60,6 +60,7 @@ export interface HydratedDbState {
   gfSafeOnly: boolean;
   darkMode: boolean;
   greetingSound: GreetingSound;
+  papoySound: PapoySound;
 }
 
 /**
@@ -188,7 +189,7 @@ export async function initDatabase(): Promise<HydratedDbState> {
 export async function loadAllState(): Promise<HydratedDbState> {
   const db = await getDb();
 
-  const [restoRows, itemRows, favRows, memRows, settingRow, darkRow, greetRow] = await Promise.all([
+  const [restoRows, itemRows, favRows, memRows, settingRow, darkRow, greetRow, papoyRow] = await Promise.all([
     db.getAllAsync<RestaurantRow>('SELECT * FROM restaurants ORDER BY is_custom DESC, rowid ASC'),
     db.getAllAsync<MenuItemRow>('SELECT * FROM menu_items ORDER BY rowid ASC'),
     db.getAllAsync<{ restaurant_id: string }>('SELECT restaurant_id FROM favorites ORDER BY created_at DESC'),
@@ -196,6 +197,7 @@ export async function loadAllState(): Promise<HydratedDbState> {
     db.getFirstAsync<{ value: string }>("SELECT value FROM app_settings WHERE key = 'gf_safe_only'"),
     db.getFirstAsync<{ value: string }>("SELECT value FROM app_settings WHERE key = 'dark_mode'"),
     db.getFirstAsync<{ value: string }>("SELECT value FROM app_settings WHERE key = 'greeting_sound'"),
+    db.getFirstAsync<{ value: string }>("SELECT value FROM app_settings WHERE key = 'papoy_sound'"),
   ]);
 
   const itemsByResto: Record<string, MenuItem[]> = {};
@@ -253,6 +255,9 @@ export async function loadAllState(): Promise<HydratedDbState> {
   const rawGreet = greetRow?.value;
   const greetingSound: GreetingSound =
     rawGreet === 'bello' || rawGreet === 'belooooo' ? rawGreet : 'hello';
+  const rawPapoy = papoyRow?.value;
+  const papoySound: PapoySound =
+    rawPapoy === 'papoy1' || rawPapoy === 'papoy3' ? rawPapoy : 'papoy2';
 
   return {
     restaurants,
@@ -262,6 +267,7 @@ export async function loadAllState(): Promise<HydratedDbState> {
     gfSafeOnly: settingRow?.value === '1',
     darkMode: darkRow?.value === '1',
     greetingSound,
+    papoySound,
   };
 }
 
@@ -324,6 +330,14 @@ export async function dbSetGreetingSound(sound: GreetingSound) {
   const db = await getDb();
   await db.runAsync(
     "INSERT OR REPLACE INTO app_settings (key, value) VALUES ('greeting_sound', ?)",
+    sound
+  );
+}
+
+export async function dbSetPapoySound(sound: PapoySound) {
+  const db = await getDb();
+  await db.runAsync(
+    "INSERT OR REPLACE INTO app_settings (key, value) VALUES ('papoy_sound', ?)",
     sound
   );
 }

@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { GreetingSound } from '../types';
+import { GreetingSound, PapoySound } from '../types';
 import { ThemeColors, getShadows } from '../theme/colors';
 import { useFoodies } from '../context/FoodiesContext';
 import { SpringButton, useMinionPull } from './AnimatedPrimitives';
@@ -47,6 +47,32 @@ const GREETING_OPTIONS: {
   },
 ];
 
+const PAPOY_OPTIONS: {
+  id: PapoySound;
+  title: string;
+  quote: string;
+  subtitle: string;
+}[] = [
+  {
+    id: 'papoy1',
+    title: 'Papoy?',
+    quote: '“Papoy?”',
+    subtitle: '1st curious Minion Papoy from the clip',
+  },
+  {
+    id: 'papoy2',
+    title: 'Papoy!',
+    quote: '“Papoy!”',
+    subtitle: '2nd crisp Minion Papoy from the clip',
+  },
+  {
+    id: 'papoy3',
+    title: 'Ah! Papoy!',
+    quote: '“Ah! Papoy!”',
+    subtitle: '3rd excited Minion Ah! Papoy! from the clip',
+  },
+];
+
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   visible,
   onClose,
@@ -60,13 +86,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     toggleGfSafeOnly,
     greetingSound,
     setGreetingSound,
+    papoySound,
+    setPapoySound,
   } = useFoodies();
-  const { soundEnabled, toggleSoundEnabled, playGreeting } = useMinionPull();
+  const { soundEnabled, toggleSoundEnabled, playGreeting, playPapoy } = useMinionPull();
   const styles = useMemo(() => createStyles(colors, shadows), [colors, shadows]);
 
   const handleSelectGreeting = (sound: GreetingSound) => {
     setGreetingSound(sound);
     playGreeting(sound);
+  };
+
+  const handleSelectPapoy = (sound: PapoySound) => {
+    setPapoySound(sound);
+    playPapoy(sound);
   };
 
   return (
@@ -121,6 +154,65 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <SpringButton
                       key={opt.id}
                       onPress={() => handleSelectGreeting(opt.id)}
+                      sound={false}
+                      style={[
+                        styles.optionCard,
+                        selected && styles.optionCardSelected,
+                      ]}
+                    >
+                      <View style={styles.optionLeft}>
+                        <View
+                          style={[
+                            styles.radioOuter,
+                            selected && styles.radioOuterSelected,
+                          ]}
+                        >
+                          {selected && <View style={styles.radioInner} />}
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <View style={styles.optionNameRow}>
+                            <Text style={styles.optionTitle}>{opt.title}</Text>
+                            <Text style={styles.optionQuote}>{opt.quote}</Text>
+                          </View>
+                          <Text style={styles.optionSub}>{opt.subtitle}</Text>
+                        </View>
+                      </View>
+
+                      <View
+                        style={[
+                          styles.playPill,
+                          selected && styles.playPillSelected,
+                        ]}
+                      >
+                        <Ionicons
+                          name="volume-high"
+                          size={14}
+                          color={selected ? colors.textOnYellow : colors.neonYellowSoft}
+                        />
+                      </View>
+                    </SpringButton>
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* Button Click Sound Picker: Papoy? / Papoy! / Ah! Papoy! */}
+            <View style={styles.section}>
+              <View style={styles.sectionTitleRow}>
+                <Ionicons name="radio" size={16} color={colors.neonYellowSoft} />
+                <Text style={styles.sectionTitle}>Button Click Voice (Papoy!)</Text>
+              </View>
+              <Text style={styles.sectionHint}>
+                Pick which Minion Papoy sound plays when tapping buttons:
+              </Text>
+
+              <View style={styles.optionsList}>
+                {PAPOY_OPTIONS.map((opt) => {
+                  const selected = papoySound === opt.id;
+                  return (
+                    <SpringButton
+                      key={opt.id}
+                      onPress={() => handleSelectPapoy(opt.id)}
                       sound={false}
                       style={[
                         styles.optionCard,

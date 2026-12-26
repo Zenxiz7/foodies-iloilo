@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ALL_RESTAURANTS } from '../data';
-import { AteMemory, GreetingSound, MenuItem, Restaurant } from '../types';
+import { AteMemory, GreetingSound, MenuItem, PapoySound, Restaurant } from '../types';
 
 const WEB_KEYS = {
   CUSTOM_RESTOS: '@foodies_sql_web_custom_restos_v1',
@@ -11,6 +11,7 @@ const WEB_KEYS = {
   GF_SAFE: '@foodies_sql_web_gfsafe_v1',
   DARK_MODE: '@foodies_sql_web_darkmode_v1',
   GREETING_SOUND: '@foodies_sql_web_greeting_v1',
+  PAPOY_SOUND: '@foodies_sql_web_papoy_v1',
 };
 
 export interface HydratedDbState {
@@ -21,6 +22,7 @@ export interface HydratedDbState {
   gfSafeOnly: boolean;
   darkMode: boolean;
   greetingSound: GreetingSound;
+  papoySound: PapoySound;
 }
 
 async function readJson<T>(key: string, fallback: T): Promise<T> {
@@ -41,7 +43,7 @@ export async function initDatabase(): Promise<HydratedDbState> {
 }
 
 export async function loadAllState(): Promise<HydratedDbState> {
-  const [customRestos, customItemsMap, favoriteRestaurantIds, ateMemories, customDishPhotos, gfSafeOnly, darkMode, greetingSound] =
+  const [customRestos, customItemsMap, favoriteRestaurantIds, ateMemories, customDishPhotos, gfSafeOnly, darkMode, greetingSound, papoySound] =
     await Promise.all([
       readJson<Restaurant[]>(WEB_KEYS.CUSTOM_RESTOS, []),
       readJson<Record<string, MenuItem[]>>(WEB_KEYS.CUSTOM_ITEMS, {}),
@@ -51,6 +53,7 @@ export async function loadAllState(): Promise<HydratedDbState> {
       readJson<boolean>(WEB_KEYS.GF_SAFE, false),
       readJson<boolean>(WEB_KEYS.DARK_MODE, false),
       readJson<GreetingSound>(WEB_KEYS.GREETING_SOUND, 'hello'),
+      readJson<PapoySound>(WEB_KEYS.PAPOY_SOUND, 'papoy2'),
     ]);
 
   const combined = [...customRestos, ...ALL_RESTAURANTS].map((r) => ({
@@ -66,6 +69,7 @@ export async function loadAllState(): Promise<HydratedDbState> {
     gfSafeOnly,
     darkMode,
     greetingSound,
+    papoySound,
   };
 }
 
@@ -108,6 +112,10 @@ export async function dbSetDarkMode(enabled: boolean) {
 
 export async function dbSetGreetingSound(sound: GreetingSound) {
   await writeJson(WEB_KEYS.GREETING_SOUND, sound);
+}
+
+export async function dbSetPapoySound(sound: PapoySound) {
+  await writeJson(WEB_KEYS.PAPOY_SOUND, sound);
 }
 
 export async function dbSetDishPhoto(dishId: string, photoUri: string) {

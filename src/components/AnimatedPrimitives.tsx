@@ -15,17 +15,18 @@ import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../theme/colors';
 import { useFoodies } from '../context/FoodiesContext';
-import { GreetingSound } from '../types';
+import { GreetingSound, PapoySound } from '../types';
 
 const MINION_PULL_IMG = require('../../assets/minions/minion-pull.png');
-const PAPOY_CLICK_SOUND = require('../../assets/sounds/papoy-clean.mp3');
-const PAPOY_YAY_SOUND = require('../../assets/sounds/papoy-yay-clean.mp3');
+const PAPOY_1_SOUND = require('../../assets/sounds/yt74-papoy1.mp3');
+const PAPOY_2_SOUND = require('../../assets/sounds/yt74-papoy2.mp3');
+const PAPOY_3_SOUND = require('../../assets/sounds/yt74-papoy3.mp3');
 const GREET_HELLO_SOUND = require('../../assets/sounds/yt-hello.mp3');
 const GREET_BELLO_SOUND = require('../../assets/sounds/yt-bello.mp3');
 const GREET_BELOOOOO_SOUND = require('../../assets/sounds/yt-belooooo.mp3');
 
 type PullSide = 'right' | 'left';
-type PapoyVariant = 'click' | 'yay';
+type PapoyVariant = 'click' | 'yay' | PapoySound;
 
 interface MinionPullContextValue {
   triggerPull: (side?: PullSide) => void;
@@ -53,18 +54,20 @@ export const useMinionPull = () => useContext(MinionPullContext);
 export const MinionPullProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const { greetingSound, isLoaded } = useFoodies();
+  const { greetingSound, papoySound, isLoaded } = useFoodies();
   const pullAnim = useRef(new Animated.Value(0)).current; // 0 = hidden, 1 = popped in & grabbing, 1.35 = tugging!
   const sideRef = useRef<PullSide>('right');
   const [side, setSide] = React.useState<PullSide>('right');
   const [soundEnabled, setSoundEnabled] = React.useState<boolean>(true);
   const soundEnabledRef = useRef<boolean>(true);
   const greetingSoundRef = useRef<GreetingSound>(greetingSound);
+  const papoySoundRef = useRef<PapoySound>(papoySound);
   const hasPlayedLaunchRef = useRef<boolean>(false);
   const activeAnim = useRef<Animated.CompositeAnimation | null>(null);
 
-  const clickPlayer = useAudioPlayer(PAPOY_CLICK_SOUND);
-  const yayPlayer = useAudioPlayer(PAPOY_YAY_SOUND);
+  const papoy1Player = useAudioPlayer(PAPOY_1_SOUND);
+  const papoy2Player = useAudioPlayer(PAPOY_2_SOUND);
+  const papoy3Player = useAudioPlayer(PAPOY_3_SOUND);
   const helloPlayer = useAudioPlayer(GREET_HELLO_SOUND);
   const belloPlayer = useAudioPlayer(GREET_BELLO_SOUND);
   const beloooooPlayer = useAudioPlayer(GREET_BELOOOOO_SOUND);
@@ -72,6 +75,10 @@ export const MinionPullProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     greetingSoundRef.current = greetingSound;
   }, [greetingSound]);
+
+  useEffect(() => {
+    papoySoundRef.current = papoySound;
+  }, [papoySound]);
 
   useEffect(() => {
     if (Platform.OS !== 'web') {
@@ -109,10 +116,26 @@ export const MinionPullProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const playPapoy = useCallback(
     (variant: PapoyVariant = 'click') => {
-      if (!soundEnabledRef.current) return;
-      playSafe(variant === 'yay' ? yayPlayer : clickPlayer);
+      const isDirectPreview =
+        variant === 'papoy1' || variant === 'papoy2' || variant === 'papoy3';
+      if (!isDirectPreview && !soundEnabledRef.current) return;
+
+      const target: PapoySound =
+        variant === 'yay'
+          ? 'papoy3'
+          : isDirectPreview
+          ? variant
+          : papoySoundRef.current;
+
+      const player =
+        target === 'papoy1'
+          ? papoy1Player
+          : target === 'papoy3'
+          ? papoy3Player
+          : papoy2Player;
+      playSafe(player);
     },
-    [clickPlayer, yayPlayer, playSafe]
+    [papoy1Player, papoy2Player, papoy3Player, playSafe]
   );
 
   const playGreeting = useCallback(
